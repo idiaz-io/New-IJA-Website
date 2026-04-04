@@ -31,18 +31,38 @@
 
   // ---------- Timezone Detection ----------
   function getTimezoneOffset() {
-    // Return the UTC offset in hours for Miami
-    // Auto-detect from browser
-    var now = new Date();
-    var offset = -now.getTimezoneOffset() / 60;
-    // If user is not in Miami timezone, default to Eastern
-    // Eastern is UTC-5 (EST) or UTC-4 (EDT)
-    // Check if we're in DST
-    var jan = new Date(now.getFullYear(), 0, 1);
-    var jul = new Date(now.getFullYear(), 6, 1);
-    var stdOffset = Math.max(jan.getTimezoneOffset(), jul.getTimezoneOffset());
-    var isDST = now.getTimezoneOffset() < stdOffset;
-    // Use Miami's offset regardless of user location
+    // Accurately determine Miami's current UTC offset using Intl API
+    // This correctly handles DST transitions regardless of the viewer's timezone
+    try {
+      var now = new Date();
+      var miamiTime = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'America/New_York',
+        hour: 'numeric',
+        hour12: false,
+        timeZoneName: 'shortOffset'
+      }).formatToParts(now);
+      // Extract offset from timeZoneName part (e.g. "GMT-4" or "GMT-5")
+      for (var i = 0; i < miamiTime.length; i++) {
+        if (miamiTime[i].type === 'timeZoneName') {
+          var match = miamiTime[i].value.match(/GMT([+-]?\d+)/);
+          if (match) return parseInt(match[1], 10);
+        }
+      }
+    } catch(e) {}
+    // Fallback: check if current date is in DST for Eastern time
+    // US DST: 2nd Sunday of March to 1st Sunday of November
+    var d = new Date();
+    var year = d.getFullYear();
+    // Find 2nd Sunday of March
+    var mar = new Date(year, 2, 1);
+    var marSun = 14 - mar.getDay(); // 2nd Sunday
+    if (marSun > 14) marSun -= 7;
+    var dstStart = new Date(year, 2, marSun, 2, 0, 0);
+    // Find 1st Sunday of November
+    var nov = new Date(year, 10, 1);
+    var novSun = nov.getDay() === 0 ? 1 : 8 - nov.getDay();
+    var dstEnd = new Date(year, 10, novSun, 2, 0, 0);
+    var isDST = d >= dstStart && d < dstEnd;
     return isDST ? -4 : -5;
   }
 
@@ -111,6 +131,34 @@
     }
   }
 
+  // ---------- Get offset for a specific date ----------
+  function getOffsetForDate(date) {
+    try {
+      var parts = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'America/New_York',
+        hour: 'numeric',
+        hour12: false,
+        timeZoneName: 'shortOffset'
+      }).formatToParts(date);
+      for (var i = 0; i < parts.length; i++) {
+        if (parts[i].type === 'timeZoneName') {
+          var match = parts[i].value.match(/GMT([+-]?\d+)/);
+          if (match) return parseInt(match[1], 10);
+        }
+      }
+    } catch(e) {}
+    // Fallback — check DST for that specific date
+    var year = date.getFullYear();
+    var mar = new Date(year, 2, 1);
+    var marSun = 14 - mar.getDay();
+    if (marSun > 14) marSun -= 7;
+    var dstStart = new Date(year, 2, marSun, 2, 0, 0);
+    var nov = new Date(year, 10, 1);
+    var novSun = nov.getDay() === 0 ? 1 : 8 - nov.getDay();
+    var dstEnd = new Date(year, 10, novSun, 2, 0, 0);
+    return (date >= dstStart && date < dstEnd) ? -4 : -5;
+  }
+
   // ---------- Calculate Prayer Times for a Date ----------
   function getPrayerTimes(date) {
     if (typeof PrayTimes === 'undefined') {
@@ -118,7 +166,7 @@
       return null;
     }
     var PT = new PrayTimes('Jafari');
-    var offset = getTimezoneOffset();
+    var offset = getOffsetForDate(date);
     return PT.getTimes(date, [MIAMI_LAT, MIAMI_LNG], offset);
   }
 

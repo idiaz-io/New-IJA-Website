@@ -61,8 +61,8 @@
   --dur: 200ms;
 
   /* Layout */
-  --max-w: 1100px;
-  --max-w-wide: 1200px;
+  --max-w: 1260px;
+  --max-w-wide: 1320px;
 }
 
 /* --- DARK MODE --- */
@@ -216,7 +216,9 @@ a:not(.btn):hover {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 64px;
+  height: 76px;
+  padding-top: var(--sp-2);
+  padding-bottom: var(--sp-2);
 }
 
 /* Logo */
@@ -228,8 +230,8 @@ a:not(.btn):hover {
   flex-shrink: 0;
 }
 .logo__img {
-  width: 40px;
-  height: 40px;
+  width: 48px;
+  height: 48px;
   border-radius: var(--r-full);
   object-fit: cover;
 }
@@ -239,14 +241,14 @@ a:not(.btn):hover {
   line-height: 1.15;
 }
 .logo__name {
-  font-size: var(--text-sm);
+  font-size: var(--text-base);
   font-weight: 800;
   color: var(--navy);
   letter-spacing: 0.06em;
 }
 .logo__sub {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 11px;
   color: var(--navy-50);
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -256,13 +258,16 @@ a:not(.btn):hover {
 .nav {
   display: flex;
   align-items: center;
-  gap: var(--sp-1);
+  gap: 2px;
+  flex: 1;
+  justify-content: center;
+  min-width: 0;
 }
 .nav__link {
-  font-size: var(--text-sm);
+  font-size: 13px;
   font-weight: 500;
   color: var(--navy-75);
-  padding: var(--sp-2) var(--sp-3);
+  padding: var(--sp-2) var(--sp-2);
   border-radius: var(--r-sm);
   text-decoration: none;
   transition: color var(--dur) var(--ease), background var(--dur) var(--ease);
@@ -322,7 +327,7 @@ a:not(.btn):hover {
   display: block;
 }
 
-@media (max-width: 960px) {
+@media (max-width: 1200px) {
   .nav { display: none; }
   .hamburger { display: flex; }
   .header__actions { gap: var(--sp-2); }
