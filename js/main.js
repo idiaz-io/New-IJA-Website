@@ -167,7 +167,10 @@
     }
     var PT = new PrayTimes('Jafari');
     var offset = getOffsetForDate(date);
-    return PT.getTimes(date, [MIAMI_LAT, MIAMI_LNG], offset);
+    // Pass dst=0 explicitly because our offset already includes DST adjustment.
+    // Without this, PrayTimes auto-detects DST from the browser's local timezone
+    // and double-adds +1 hour when the viewer is in an EDT timezone.
+    return PT.getTimes(date, [MIAMI_LAT, MIAMI_LNG], offset, 0);
   }
 
   // ---------- Render Home Page Prayer Times ----------
