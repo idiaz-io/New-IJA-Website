@@ -1,0 +1,31 @@
+"area: pages":
+  - changed-files:
+    - any-glob-to-any-file:
+      - "pages/**"
+      - "index.html"
+
+"area: styles":
+  - changed-files:
+    - any-glob-to-any-file:
+      - "css/**"
+
+"area: scripts":
+  - changed-files:
+    - any-glob-to-any-file:
+      - "js/**"
+
+"area: assets":
+  - changed-files:
+    - any-glob-to-any-file:
+      - "assets/**"
+
+"area: docs":
+  - changed-files:
+    - any-glob-to-any-file:
+      - "docs/**"
+      - "*.md"
+
+"area: infra":
+  - changed-files:
+    - any-glob-to-any-file:
+      - ".github/**"
