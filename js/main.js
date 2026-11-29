@@ -92,11 +92,60 @@
   }
   function timesHtml(t, nextKey, wide) {
     return '<dl class="times' + (wide ? ' times--wide' : '') + '">' + SHOWN.map(function (k) {
-      return '<div' + (k === nextKey ? ' class="is-next"' : '') + '><dt>' + LABEL[k] + (k === nextKey ? '<span class="sr-only"> (next prayer)</span>' : '') + '</dt><dd>' + fmt(t[k]) + '</dd></div>';
+      var parts = fmt(t[k]).split(' ');
+      return '<div' + (k === nextKey ? ' class="is-next"' : '') + '><dt>' + LABEL[k] + (k === nextKey ? ' <span class="times__tag">next</span>' : '') + '</dt><dd>' + parts[0] + ' <small>' + (parts[1] || '') + '</small></dd></div>';
     }).join('') + '</dl>';
   }
   function nextSentence(n) {
     return LABEL[n.key] + ' at ' + fmt(n.time) + (n.tomorrow ? ' tomorrow (' + DAY3[n.day.getUTCDay()] + ', ' + MON[n.day.getUTCMonth()] + ' ' + n.day.getUTCDate() + ')' : '');
+  }
+
+  /* Minutes from now until the next prayer, in words */
+  function minutesUntil(n) {
+    var now = miamiParts().minutes, at = toMinutes(n.time);
+    return n.tomorrow ? 1440 - now + at : at - now;
+  }
+  function untilText(n) {
+    var m = Math.max(0, minutesUntil(n)), h = Math.floor(m / 60), r = m % 60;
+    if (m < 1) return 'now';
+    return ('in ' + (h ? h + ' h ' : '') + (r || !h ? r + ' min' : '')).trim();
+  }
+
+  /* The hero portal shows the sky over Miami as it is right now: the sun rides
+     its arc from sunrise to sunset, the crescent takes over at night, and the
+     colours follow dawn, day, dusk and night. */
+  var SKIES = {
+    day:   ['#8FD0CC', '#F7E9C4', '#F7E9C4'],
+    dawn:  ['#2B3566', '#E79A86', '#F8D9A6'],
+    dusk:  ['#3B2C63', '#E8875A', '#F6C56B'],
+    night: ['#081226', '#142B4D', '#1D3A5C']
+  };
+  function skyState(t, now) {
+    var fajr = toMinutes(t.fajr), rise = toMinutes(t.sunrise), set = toMinutes(t.sunset), maghrib = toMinutes(t.maghrib);
+    var nightLen = 1440 - set + rise;
+    if (now < fajr) return { phase: 'night', frac: (now + 1440 - set) / nightLen };
+    if (now < rise) return { phase: 'dawn', frac: 0 };
+    if (now < set - 25) return { phase: 'day', frac: (now - rise) / (set - rise) };
+    if (now < maghrib + 20) return { phase: 'dusk', frac: Math.min(1, (now - rise) / (set - rise)) };
+    return { phase: 'night', frac: (now - set) / nightLen };
+  }
+  function renderPortal(n) {
+    var svg = $('.hero .portal');
+    if (!svg) return;
+    var st = skyState(n.times, miamiParts().minutes), sky = SKIES[st.phase], night = st.phase === 'night';
+    $$('[data-sky]', svg).forEach(function (stop, i) { stop.setAttribute('stop-color', sky[i]); });
+    $('[data-stars]', svg).setAttribute('opacity', night ? 1 : (st.phase === 'day' ? 0 : 0.45));
+    var a = Math.PI * (1 - Math.max(0, Math.min(1, st.frac)));
+    $('[data-orb]', svg).setAttribute('transform', 'translate(' + (220 + 128 * Math.cos(a)).toFixed(1) + ',' + (430 - 210 * Math.sin(a)).toFixed(1) + ')');
+    $('[data-sun]', svg).setAttribute('opacity', night ? 0 : 1);
+    $('[data-moon]', svg).setAttribute('opacity', night ? 1 : 0);
+    $('[data-glow]', svg).setAttribute('opacity', night ? 0.35 : 1);
+    $('[data-arc]', svg).setAttribute('stroke', st.phase === 'day' ? '#0B4A3C' : '#FDF6DC');
+    $('[data-land]', svg).setAttribute('fill', night ? '#061A16' : (st.phase === 'day' ? '#0B4A3C' : '#082C25'));
+    $('[data-portal-next]', svg).textContent = LABEL[n.key] + ' ' + fmt(n.time);
+    $('[data-portal-in]', svg).textContent = untilText(n) + (n.tomorrow ? ' · tomorrow' : '');
+    var words = { day: 'daytime', dawn: 'dawn', dusk: 'sunset', night: 'night' }[st.phase];
+    svg.setAttribute('aria-label', 'The sky over IJA Miami, ' + words + '. Next prayer: ' + nextSentence(n) + ', ' + untilText(n) + '.');
   }
 
   function renderPrayerBits() {
@@ -110,13 +159,15 @@
     if (card) {
       $('[data-today-date]', card).textContent = longDate(today);
       $('[data-today-hijri]', card).textContent = hijri(today);
-      $('[data-today-next]', card).innerHTML = 'Next prayer<b>' + esc(nextSentence(n)) + '</b>';
+      $('[data-today-next]', card).textContent = 'Next prayer: ' + nextSentence(n) + ', ' + untilText(n) + '.';
       $('[data-today-times]', card).innerHTML = timesHtml(n.times, n.tomorrow ? null : n.key, false);
       var list = itemsOn(today);
       $('[data-today-on]', card).innerHTML = list.length
         ? list.map(function (it) { return '<li><strong>' + esc(it.title) + '</strong> <span>' + esc(it.time) + '</span></li>'; }).join('')
         : '<li><span>No program is scheduled at the center today. Daily prayers continue as usual.</span></li>';
     }
+
+    renderPortal(n);
 
     var banner = $('#next-prayer');
     if (banner) banner.innerHTML = 'Next prayer: <strong>' + esc(nextSentence(n)) + '</strong>';
@@ -237,7 +288,7 @@
         : '<p class="small"><strong>' + esc(ev.closedBadge || 'Registration closed') + '</strong></p>';
     }
     return '<article class="event' + (opts.past ? ' event--past' : '') + (opts.compact ? ' event--compact' : '') + '">' +
-      '<div class="event__date"><span>' + MON[d.getUTCMonth()] + '</span><b>' + esc(ev.displayDay || d.getUTCDate()) + '</b><span>' + d.getUTCFullYear() + '</span></div>' +
+      '<div class="event__date"><b>' + esc(ev.displayDay || d.getUTCDate()) + '</b><span>' + MON[d.getUTCMonth()] + ' ' + d.getUTCFullYear() + '</span></div>' +
       '<div class="event__body"><p class="event__meta">' + (opts.next ? '<span class="event__tag">Next gathering</span>' : '') + esc(eventMeta(ev)) + '</p>' +
       '<h3>' + amp(esc(ev.title)) + '</h3><p>' + esc(ev.summary || ev.desc) + '</p>' + note +
       (ev.extraLine && !opts.compact ? '<p class="small">' + esc(ev.extraLine) + '</p>' : '') + '</div>' +
@@ -325,7 +376,7 @@
       var start = dayFromIso(todayIso), html = '';
       for (var i = 0; i < 7; i++) {
         var d = addDays(start, i), items = itemsOn(d);
-        html += '<div class="week__day' + (i === 0 ? ' is-today' : '') + '"><div class="week__date"><b>' + DAY3[d.getUTCDay()] + '</b><span>' + MON[d.getUTCMonth()] + ' ' + d.getUTCDate() + '</span></div>' +
+        html += '<div class="week__day' + (i === 0 ? ' is-today' : '') + '"><div class="week__date"><span>' + (i === 0 ? 'Today' : DAYS[d.getUTCDay()]) + '</span><b>' + d.getUTCDate() + '</b><span>' + MON[d.getUTCMonth()] + '</span></div>' +
           (items.length
             ? '<ul class="week__list">' + items.map(function (it) { return '<li' + (it.special ? ' class="is-special"' : '') + '>' + esc(it.title) + ' <span>' + esc(it.time) + '</span></li>'; }).join('') + '</ul>'
             : '<p class="week__none">Daily prayers</p>') + '</div>';

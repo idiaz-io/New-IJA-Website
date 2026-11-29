@@ -86,7 +86,7 @@ function head(meta, root, outPath) {
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(meta.description)}">
   <link rel="canonical" href="${canonical}">
-  <meta name="theme-color" content="#F4EEE1">
+  <meta name="theme-color" content="#FBF6EA">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="IJA Miami">
   <meta property="og:title" content="${esc(title)}">
@@ -99,7 +99,7 @@ function head(meta, root, outPath) {
   <link rel="manifest" href="${root}site.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Fraunces:opsz,wght,SOFT@9..144,400..700,50&family=Source+Sans+3:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=El+Messiri:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
   <script>try{if(localStorage.getItem('ija-theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
   <link rel="stylesheet" href="${root}css/style.css">
 </head>`;
@@ -187,7 +187,7 @@ function footer(meta, root) {
   return `
   </main>
 
-  <div class="frieze" aria-hidden="true"></div>
+  <div class="tileband" aria-hidden="true"></div>
   <footer class="foot">
     <div class="wrap">
       <div class="foot__urgent">
@@ -227,6 +227,98 @@ function footer(meta, root) {
 `;
 }
 
+
+/* ---------- Artwork: tilework and the portal ----------
+   The site's identity is drawn here, not downloaded. The tile is the classic
+   star-and-cross pattern of Persian shrine tilework; the portal is an iwan,
+   a tiled frame with a pointed arch. js/main.js colours the sky inside the
+   hero portal to match the time of day in Miami.                            */
+const TILES = {
+  rich:  { cross: '#0B4A3C', a: '#1F8C80', b: '#D9A441', inner: '#FBF6EA', grout: '#F6ECD3', crossdot: '#F6ECD3' },
+  light: { cross: '#F3E6C4', a: '#0B4A3C', b: '#1F8C80', inner: '#D9A441', grout: '#FBF6EA', crossdot: '#D9A441' },
+};
+function starPts(cx, cy, R) {
+  const r = R * 0.7654, pts = [];
+  for (let k = 0; k < 16; k++) {
+    const a = ((k * 22.5 - 90) * Math.PI) / 180, rad = k % 2 ? r : R;
+    pts.push(`${(cx + rad * Math.cos(a)).toFixed(2)},${(cy + rad * Math.sin(a)).toFixed(2)}`);
+  }
+  return pts.join(' ');
+}
+function tileShapes(s, c) {
+  const R = s / 2;
+  let o = `<rect width="${2 * s}" height="${2 * s}" fill="${c.cross}"/>`;
+  [[R, R, c.a], [3 * R, R, c.b], [R, 3 * R, c.b], [3 * R, 3 * R, c.a]].forEach(([x, y, f]) => {
+    o += `<polygon points="${starPts(x, y, R)}" fill="${f}" stroke="${c.grout}" stroke-width="2"/><polygon points="${starPts(x, y, R * 0.42)}" fill="${c.inner}"/>`;
+  });
+  [[0, 0], [2 * R, 0], [0, 2 * R], [2 * R, 2 * R], [4 * R, 0], [0, 4 * R], [4 * R, 2 * R], [2 * R, 4 * R], [4 * R, 4 * R]].forEach(([x, y]) => {
+    o += `<rect x="${x - R * 0.14}" y="${y - R * 0.14}" width="${R * 0.28}" height="${R * 0.28}" transform="rotate(45 ${x} ${y})" fill="${c.crossdot}"/>`;
+  });
+  return o;
+}
+const tilePattern = (id, s, c) => `<pattern id="${id}" width="${2 * s}" height="${2 * s}" patternUnits="userSpaceOnUse">${tileShapes(s, c)}</pattern>`;
+const tileFile = (s, c) => `<svg xmlns="http://www.w3.org/2000/svg" width="${2 * s}" height="${2 * s}" viewBox="0 0 ${2 * s} ${2 * s}">${tileShapes(s, c)}</svg>\n`;
+
+const ARCH = 'M70,580 L70,270 C70,185 135,135 220,62 C305,135 370,185 370,270 L370,580 Z';
+function portalFrame(uid, inner, label) {
+  return `<svg class="portal" viewBox="0 0 440 580" role="img" aria-label="${esc(label)}" data-portal-label>
+  <defs>
+    ${tilePattern(uid + '-tile', 40, TILES.rich)}
+    <clipPath id="${uid}-clip"><path d="${ARCH}"/></clipPath>${inner.defs || ''}
+  </defs>
+  <rect width="440" height="580" rx="6" fill="#072E26"/>
+  <rect x="12" y="12" width="416" height="568" fill="url(#${uid}-tile)"/>
+  <rect x="12" y="12" width="416" height="568" fill="none" stroke="#D9A441" stroke-width="2"/>
+  <path d="${ARCH}" fill="none" stroke="#072E26" stroke-width="30"/>
+  <path d="${ARCH}" fill="none" stroke="#F6ECD3" stroke-width="20"/>
+  <path d="${ARCH}" fill="none" stroke="#D9A441" stroke-width="2.5"/>
+  <g clip-path="url(#${uid}-clip)">${inner.body}</g>
+</svg>`;
+}
+/* The hero portal. Shown as a daytime sky until the script sets the real one. */
+function portalSky(uid) {
+  return portalFrame(uid, {
+    defs: `
+    <linearGradient id="${uid}-sky" x1="0" y1="0" x2="0" y2="1"><stop data-sky offset="0" stop-color="#8FD0CC"/><stop data-sky offset=".62" stop-color="#F7E9C4"/><stop data-sky offset="1" stop-color="#F7E9C4"/></linearGradient>
+    <radialGradient id="${uid}-glow"><stop offset="0" stop-color="#FFF3C4" stop-opacity=".85"/><stop offset="1" stop-color="#FFF3C4" stop-opacity="0"/></radialGradient>
+    <mask id="${uid}-crescent"><circle r="15" fill="#fff"/><circle cx="7" cy="-5" r="13" fill="#000"/></mask>`,
+    body: `
+    <rect x="60" y="50" width="320" height="540" fill="url(#${uid}-sky)"/>
+    <g data-stars fill="#FDF6DC" opacity="0"><circle cx="150" cy="210" r="1.6"/><circle cx="262" cy="165" r="1.9"/><circle cx="205" cy="128" r="1.4"/><circle cx="118" cy="290" r="1.5"/><circle cx="318" cy="262" r="1.7"/><circle cx="238" cy="232" r="1.2"/><circle cx="178" cy="300" r="1.3"/><circle cx="296" cy="330" r="1.4"/><circle cx="135" cy="352" r="1.2"/><circle cx="342" cy="372" r="1.3"/><circle cx="222" cy="92" r="1.2"/><circle cx="270" cy="295" r="1.1"/><circle cx="96" cy="388" r="1.2"/></g>
+    <path data-arc d="M92,430 A128 210 0 0 1 348,430" fill="none" stroke="#0B4A3C" stroke-opacity=".4" stroke-width="1.5" stroke-dasharray="2 7" stroke-linecap="round"/>
+    <g data-orb transform="translate(220,220)">
+      <circle data-glow r="42" fill="url(#${uid}-glow)"/>
+      <circle data-sun r="15" fill="#E9A92B"/>
+      <circle data-moon r="15" fill="#FDF6DC" mask="url(#${uid}-crescent)" opacity="0"/>
+    </g>
+    <g data-land fill="#0B4A3C">
+      <rect x="60" y="430" width="320" height="160"/><rect x="146" y="398" width="148" height="34"/><rect x="176" y="380" width="88" height="20"/>
+      <path d="M178,382 C150,350 172,316 220,292 C268,316 290,350 262,382 Z"/><rect x="218.500" y="270" width="3" height="26"/><circle cx="220" cy="268" r="4"/>
+      <g id="${uid}-minaret"><rect x="102" y="306" width="16" height="126"/><rect x="97" y="322" width="26" height="7"/><rect x="99" y="372" width="22" height="5"/><path d="M102,308 C100,292 110,286 110,274 C110,286 120,292 118,308 Z"/><rect x="109" y="262" width="2" height="14"/></g>
+      <use href="#${uid}-minaret" transform="translate(220,0)"/>
+      <path d="M146,400 q12,-16 24,0 Z"/><path d="M270,400 q12,-16 24,0 Z"/>
+    </g>
+    <text x="220" y="474" text-anchor="middle" font-family="'Source Sans 3',system-ui,sans-serif" font-size="16" fill="#CFE3DA">Next prayer</text>
+    <text data-portal-next x="220" y="515" text-anchor="middle" font-family="'El Messiri',Georgia,serif" font-weight="700" font-size="37" fill="#FBF6EA">Prayer times</text>
+    <text data-portal-in x="220" y="545" text-anchor="middle" font-family="'Source Sans 3',system-ui,sans-serif" font-weight="600" font-size="16" fill="#E9C46A"></text>`,
+  }, 'The sky over IJA Miami, with the next prayer time');
+}
+/* The same portal framing a photograph */
+function portalPhoto(uid, src, alt) {
+  return portalFrame(uid, { body: `<image href="${src}" x="60" y="50" width="320" height="540" preserveAspectRatio="xMidYMid slice"/>` }, alt);
+}
+function writeArt() {
+  writeFileSync(join(ROOT, 'assets/tile-rich.svg'), tileFile(40, TILES.rich));
+  writeFileSync(join(ROOT, 'assets/tile-light.svg'), tileFile(40, TILES.light));
+  /* One tile star, used as a small section mark and list bullet */
+  writeFileSync(join(ROOT, 'assets/star-mark.svg'),
+    `<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48"><polygon points="${starPts(24, 24, 23)}" fill="#1F8C80"/><polygon points="${starPts(24, 24, 10)}" fill="#D9A441"/></svg>\n`);
+  /* A tiled arch used as the motif on inner page headers */
+  writeFileSync(join(ROOT, 'assets/arch-tile.svg'),
+    `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="400" viewBox="50 40 340 425"><defs>${tilePattern('t', 40, TILES.rich)}</defs>` +
+    `<path d="${ARCH}" fill="url(#t)"/><path d="${ARCH}" fill="none" stroke="#072E26" stroke-width="30"/><path d="${ARCH}" fill="none" stroke="#F6ECD3" stroke-width="20"/><path d="${ARCH}" fill="none" stroke="#D9A441" stroke-width="2.5"/></svg>\n`);
+}
+
 /* ---------- Build ---------- */
 function loadPages(dir) {
   const full = join(ROOT, 'src', dir);
@@ -239,12 +331,16 @@ function loadPages(dir) {
 }
 
 const pages = [...loadPages('pages'), ...loadPages('ijec')];
+let photoCount = 0;
+writeArt();
 const written = [];
 
 for (const { meta, body, src } of pages) {
   const out = meta.out;
   const root = meta.root || (out.includes('/') ? '../' : './');
   const html = (head(meta, root, out) + header(meta, root) + '\n' + body.trimEnd() + '\n' + footer(meta, root))
+    .replace('{{portal}}', () => portalSky('hero'))
+    .replace(/\{\{archphoto:([^|}]+)\|([^}]+)\}\}/g, (_, src, alt) => portalPhoto('ph' + (photoCount++), root + src, alt))
     .replaceAll('{{root}}', root)
     .replaceAll('{{maps}}', MAPS)
     .replaceAll('{{live}}', LIVE);
