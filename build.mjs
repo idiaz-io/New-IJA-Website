@@ -86,7 +86,7 @@ function head(meta, root, outPath) {
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(meta.description)}">
   <link rel="canonical" href="${canonical}">
-  <meta name="theme-color" content="#0B4A3C">
+  <meta name="theme-color" content="#F4EEE1">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="IJA Miami">
   <meta property="og:title" content="${esc(title)}">
@@ -99,7 +99,7 @@ function head(meta, root, outPath) {
   <link rel="manifest" href="${root}site.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Fraunces:opsz,wght,SOFT@9..144,400..700,50&family=Source+Sans+3:wght@400;600;700&display=swap">
   <script>try{if(localStorage.getItem('ija-theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
   <link rel="stylesheet" href="${root}css/style.css">
 </head>`;
@@ -172,7 +172,8 @@ function header(meta, root) {
         </div>
       </div>
     </nav>
-  </header>${ijecBar}
+  </header>
+  <a class="nextbar" href="${root}pages/prayer-timings.html"><span>Next prayer</span><strong data-next-prayer-short></strong><u>All times</u></a>${ijecBar}
 
   <main id="main">`;
 }
@@ -186,6 +187,7 @@ function footer(meta, root) {
   return `
   </main>
 
+  <div class="frieze" aria-hidden="true"></div>
   <footer class="foot">
     <div class="wrap">
       <div class="foot__urgent">

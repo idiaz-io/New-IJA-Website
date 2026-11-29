@@ -24,6 +24,9 @@
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
+  /* The heading typeface has a very ornate ampersand; set it in the body face instead. */
+  function amp(html) { return html.replace(/&amp;/g, '<span class="amp">&amp;</span>'); }
+
   /* ---------- Miami time ---------- */
   function miamiParts(date) {
     var out = {};
@@ -218,7 +221,7 @@
     var d = dayFromIso(ev.date), todayIso = miamiParts().iso, actions = '';
     if (!opts.past) {
       if (ev.flyer) {
-        actions += '<button type="button" class="event__flyer" data-flyer="' + esc(ev.id) + '"><img src="' + esc(ROOT + ev.flyer.src) + '" alt="" width="40" height="40" loading="lazy">View flyer</button>';
+        actions += '<button type="button" class="event__flyer" data-flyer="' + esc(ev.id) + '"><img src="' + esc(ROOT + ev.flyer.src) + '" alt="" width="104" height="128" loading="lazy"><span>View flyer</span></button>';
       }
       if (ev.links && registrationOpen(ev, todayIso)) {
         ev.links.forEach(function (l) {
@@ -233,10 +236,10 @@
         ? '<p class="small"><strong>' + esc(ev.metaBadge || '') + '</strong></p>'
         : '<p class="small"><strong>' + esc(ev.closedBadge || 'Registration closed') + '</strong></p>';
     }
-    return '<article class="event' + (opts.past ? ' event--past' : '') + '">' +
+    return '<article class="event' + (opts.past ? ' event--past' : '') + (opts.compact ? ' event--compact' : '') + '">' +
       '<div class="event__date"><span>' + MON[d.getUTCMonth()] + '</span><b>' + esc(ev.displayDay || d.getUTCDate()) + '</b><span>' + d.getUTCFullYear() + '</span></div>' +
       '<div class="event__body"><p class="event__meta">' + (opts.next ? '<span class="event__tag">Next gathering</span>' : '') + esc(eventMeta(ev)) + '</p>' +
-      '<h3>' + esc(ev.title) + '</h3><p>' + esc(ev.summary || ev.desc) + '</p>' + note +
+      '<h3>' + amp(esc(ev.title)) + '</h3><p>' + esc(ev.summary || ev.desc) + '</p>' + note +
       (ev.extraLine && !opts.compact ? '<p class="small">' + esc(ev.extraLine) + '</p>' : '') + '</div>' +
       (actions ? '<div class="event__actions">' + actions + '</div>' : '') + '</article>';
   }
@@ -269,7 +272,7 @@
   function openDialog(title, bodyHtml) {
     var dlg = $('#site-dialog');
     if (!dlg || !dlg.showModal) return false;
-    $('#site-dialog-title').textContent = title;
+    $('#site-dialog-title').innerHTML = amp(esc(title));
     $('#site-dialog-body').innerHTML = bodyHtml;
     dlg.showModal();
     $('#site-dialog-title').focus();
@@ -545,7 +548,7 @@
         ? '<span class="thermo__raised">' + money(raised) + '</span><span>raised of our ' + money(goal) + ' goal</span>'
         : '<span class="thermo__raised">' + money(goal) + '</span><span>our goal. The campaign has just opened.</span>';
       el.innerHTML = '<div class="thermo__top">' + top + '</div>' +
-        '<div class="thermo__bar" role="progressbar" aria-label="Fundraising progress" aria-valuemin="0" aria-valuemax="' + goal + '" aria-valuenow="' + raised + '" aria-valuetext="' + money(raised) + ' of ' + money(goal) + '"><div class="thermo__fill" style="width:' + pct + '%"></div></div>' +
+        '<div class="thermo__bar" role="progressbar" aria-label="Fundraising progress" aria-valuemin="0" aria-valuemax="' + goal + '" aria-valuenow="' + raised + '" aria-valuetext="' + money(raised) + ' of ' + money(goal) + '"><div class="thermo__fill"' + (raised > 0 ? '' : ' data-empty') + ' style="width:' + pct + '%"></div></div>' +
         '<div class="thermo__marks" aria-hidden="true"><span>$0</span><span>' + money(goal / 4) + '</span><span>' + money(goal / 2) + '</span><span>' + money(goal * 0.75) + '</span><span>' + money(goal) + '</span></div>' +
         (c.asOf ? '<p class="small">Updated ' + esc(c.asOf) + '</p>' : '');
     });

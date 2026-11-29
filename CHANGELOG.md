@@ -13,7 +13,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 - Navigation reorganised into Visit, What's On, Learn, Get Support and Our Community.
-- Full visual redesign: warm paper background, serif headings, larger body text, arch motif from the logo.
+- Full visual redesign: cream paper with gold line ornament and dark ink, green kept for buttons, the next prayer and selected states; Fraunces headings, larger body text, and an arch motif taken from the logo.
 - Prayer times show Imsak, Fajr, Sunrise, Zohr, Sunset and Maghrib, calculated in Miami time, wrapping to tomorrow's Fajr.
 - Contact form now prepares an email draft and says so; mailing list posts to Mailchimp.
 - Legal name corrected to "Islamic Jaffaria Association of Miami, Inc." and founding year to 1991.

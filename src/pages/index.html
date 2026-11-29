@@ -6,35 +6,37 @@
       <h1>Salaam, and welcome to <em>IJA Miami</em></h1>
       <p class="lede">We are a Shia Ithna-Ashari community in Hialeah Gardens. Since 1991 we have come together to pray, learn and look after one another, following the Holy Qur’an and the Ahlulbayt (A.S.). Whether you have come for decades or this is your first visit, there is a place for you here.</p>
       <div class="btn-row">
-        <a class="btn btn--gold" href="{{root}}pages/visit.html">Plan your first visit</a>
-        <a class="btn btn--onbrand" href="{{root}}pages/events.html">See what’s on</a>
+        <a class="btn btn--primary" href="{{root}}pages/visit.html">Plan your first visit</a>
+        <a class="btn btn--ghost" href="{{root}}pages/events.html">See what’s on</a>
       </div>
-      <p class="hero__meta"><strong>Jumma Prayers every Friday:</strong> Khutba 12:20 PM, Salaat 12:50 PM. <a href="{{maps}}" target="_blank" rel="noopener">Get directions<span class="sr-only"> (opens Google Maps in a new tab)</span></a></p>
+      <p class="hero__meta"><strong>Jumma Prayers every Friday.</strong> Khutba 12:20 PM, Salaat 12:50 PM. <a href="{{maps}}" target="_blank" rel="noopener">Get directions<span class="sr-only"> (opens Google Maps in a new tab)</span></a></p>
     </div>
 
-    <aside class="today" data-today-card aria-labelledby="today-h">
-      <div class="today__head">
-        <h2 id="today-h">Today at IJA</h2>
-        <p class="today__date" data-today-date></p>
-        <p class="today__hijri" data-today-hijri></p>
-      </div>
-      <p class="today__next" data-today-next aria-live="polite">Prayer times need JavaScript. <a href="{{root}}pages/prayer-timings.html">Open the prayer times page</a></p>
-      <div data-today-times></div>
-      <div class="today__on">
-        <h3>At the center today</h3>
-        <ul data-today-on></ul>
-      </div>
-      <p class="today__foot"><a href="{{root}}pages/prayer-timings.html">Full month of prayer times</a></p>
-    </aside>
+    <div class="hero__art">
+      <aside class="today" data-today-card aria-labelledby="today-h">
+        <div class="today__head">
+          <h2 id="today-h">Today at IJA</h2>
+          <p class="today__date" data-today-date></p>
+          <p class="today__hijri" data-today-hijri></p>
+        </div>
+        <p class="today__next" data-today-next aria-live="polite">Prayer times need JavaScript. <a href="{{root}}pages/prayer-timings.html">Open the prayer times page</a></p>
+        <div data-today-times></div>
+        <div class="today__on">
+          <h3>At the center today</h3>
+          <ul data-today-on></ul>
+        </div>
+        <p class="today__foot"><a href="{{root}}pages/prayer-timings.html">Full month of prayer times</a></p>
+      </aside>
+    </div>
   </div>
 </section>
 
-<section class="section" aria-labelledby="week-h">
+<section class="section section--sand" aria-labelledby="week-h">
   <div class="wrap">
     <div class="section-head section-head--split">
       <div>
         <h2 id="week-h">This week at the center</h2>
-        <p>Everyone is welcome at every program. Niaz is served after the Thursday program.</p>
+        <p>Everyone is welcome at every program. On Thursdays we share niaz together.</p>
       </div>
       <a class="btn btn--ghost" href="{{root}}pages/events.html">Full calendar</a>
     </div>
@@ -44,11 +46,11 @@
   </div>
 </section>
 
-<section class="section section--sand" aria-labelledby="upcoming-h">
+<section class="section" aria-labelledby="upcoming-h">
   <div class="wrap">
     <div class="section-head">
       <h2 id="upcoming-h">Coming up</h2>
-      <p>Majalis, celebrations and special programs. To sponsor a program, see <a href="{{root}}pages/get-involved.html">Get involved</a>.</p>
+      <p>Majalis, celebrations and special programs. Families sponsor many of them; <a href="{{root}}pages/get-involved.html">here is how</a>.</p>
     </div>
     <div class="events" id="home-events">
       <div class="card"><p>See the <a href="{{root}}pages/events.html">events page</a> for upcoming programs.</p></div>
@@ -56,35 +58,38 @@
   </div>
 </section>
 
-<section class="section" aria-labelledby="routes-h">
-  <div class="wrap">
-    <div class="section-head">
+<section class="section section--sand" aria-labelledby="routes-h">
+  <div class="wrap split split--intro">
+    <div class="welcome stack">
       <h2 id="routes-h">What brings you here today?</h2>
+      <p>The Islamic Jaffaria Association of Miami was established in 1991. Thirty-five years on, families from Miami-Dade, Broward and across South Florida gather here every week to pray, to remember the Ahlulbayt (A.S.) and to share a meal.</p>
+      <p><a href="{{root}}pages/our-community.html">More about our community</a></p>
+      <img src="{{root}}assets/35-years-of-ija.png" alt="35 years of IJA: celebrating 35 years of faith, community and togetherness" width="557" height="344" loading="lazy">
     </div>
     <div class="routes">
       <a class="route" href="{{root}}pages/visit.html">
         <span class="route__q">I’m new, or visiting</span>
-        <span class="route__a">Where to park, which door to use, what to wear, and who will meet you.</span>
+        <span class="route__a">When to arrive, what to wear, and who will meet you at the door.</span>
         <span class="route__go">Plan your visit</span>
       </a>
       <a class="route route--urgent" href="{{root}}pages/cemetery.html">
         <span class="route__q">We have lost someone</span>
         <span class="route__a">Ghusl, Kafan, Salat al-Mayyit and burial. Someone answers at any hour.</span>
-        <span class="route__go">Funeral &amp; burial help</span>
+        <span class="route__go">Funeral help</span>
       </a>
       <a class="route" href="{{root}}pages/resident-alim.html#ask">
         <span class="route__q">I have a religious question</span>
-        <span class="route__a">Ask Maulana Jaffer Banglori in confidence, by phone, in person or in writing.</span>
+        <span class="route__a">Ask Maulana Jaffer Banglori, in confidence.</span>
         <span class="route__go">Ask the Aalim</span>
       </a>
       <a class="route" href="{{root}}ijec/index.html">
         <span class="route__q">I want my children to learn</span>
-        <span class="route__a">IJEC Sunday School: Qur’an, Fiqh, Akhlaq and Islamic history, Sundays 9:45 AM.</span>
-        <span class="route__go">IJEC Sunday School</span>
+        <span class="route__a">Qur’an, Fiqh, Akhlaq and Islamic history, Sundays from 9:45 AM.</span>
+        <span class="route__go">Sunday school</span>
       </a>
       <a class="route" href="{{root}}pages/duas.html">
         <span class="route__q">I’m looking for a dua or ziyarat</span>
-        <span class="route__a">Dua Kumayl, Dua Tawassul, Ziyarat Ashura and more, with Arabic and English.</span>
+        <span class="route__a">Dua Kumayl, Dua Tawassul, Ziyarat Ashura and more, in Arabic and English.</span>
         <span class="route__go">Duas &amp; Ziyarat</span>
       </a>
       <a class="route" href="{{root}}pages/get-involved.html">
@@ -96,33 +101,37 @@
   </div>
 </section>
 
-<section class="section section--sand" aria-labelledby="story-h">
-  <div class="wrap split">
+<section class="section" aria-labelledby="aalim-h">
+  <div class="wrap feature">
+    <img class="portrait" src="{{root}}assets/scholars/maulana-jaffer-banglori.jpg" alt="Maulana Jaffer Banglori" width="400" height="500" loading="lazy">
     <div class="stack">
-      <h2 id="story-h">Thirty-five years, one community</h2>
-      <p>The Islamic Jaffaria Association of Miami was established in 1991. Thirty-five years on, families from Miami-Dade, Broward and across South Florida gather here every week to pray, to remember the Ahlulbayt (A.S.) and to share a meal.</p>
-      <p>Our Resident Aalim, Hujjatul Islam Maulana Jaffer Banglori, has served this community for 34 years. Our Sunday school teaches the next generation. Our volunteers stand with every family in times of loss.</p>
+      <p class="kicker">Our Resident Aalim</p>
+      <h2 id="aalim-h">Ask Maulana anything, in confidence</h2>
+      <p>Hujjatul Islam Maulana Jaffer Banglori has served this community for 34 years. Bring him your questions about fiqh, marriage, family, grief or becoming Muslim. He answers in English, Urdu, Arabic and Persian, and what you share stays with him.</p>
+      <dl class="inline-facts">
+        <div><dt>Weekdays</dt><dd>9:00 AM to 5:00 PM</dd></div>
+        <div><dt>Weekends</dt><dd>By appointment</dd></div>
+        <div><dt>In person</dt><dd>After Jumma and Thursday programs</dd></div>
+      </dl>
       <div class="btn-row">
-        <a class="btn btn--primary" href="{{root}}pages/our-community.html">About our community</a>
-        <a class="btn btn--ghost" href="{{root}}pages/governing-body.html">Meet the board</a>
+        <a class="btn btn--primary" href="{{root}}pages/resident-alim.html#ask">Ask a question</a>
+        <a class="btn btn--ghost" href="{{root}}pages/resident-alim.html">About Maulana</a>
       </div>
-    </div>
-    <div class="card" style="text-align:center">
-      <img src="{{root}}assets/35-years-of-ija.png" alt="35 years of IJA: celebrating 35 years of faith, community and togetherness" width="557" height="344" style="margin-inline:auto;border-radius:10px">
     </div>
   </div>
 </section>
 
-<section class="section" id="give" aria-labelledby="give-h">
+<section class="section section--tight" id="give" aria-labelledby="give-h" style="padding-top:0">
   <div class="wrap">
-    <div class="card card--brand" style="padding:clamp(1.5rem,5vw,3rem)">
+    <div class="card card--gold">
+      <div class="orn" aria-hidden="true" style="margin-bottom:1.75rem"><span></span></div>
       <div class="split split--even">
         <div class="stack">
           <h2 id="give-h">Help us reach $100,000</h2>
           <p>This center runs entirely on what its community gives. We are raising $100,000 to keep the doors open, the lights on and the programs running. If you can, give $20 a month. Every amount, monthly or one time, moves the line.</p>
           <div class="btn-row">
-            <a class="btn btn--gold" data-stripe="monthly20" href="https://buy.stripe.com/dRmfZa4L74IGbdI7tydjO03" target="_blank" rel="noopener">Give $20 a month<span class="sr-only"> (opens Stripe in a new tab)</span></a>
-            <a class="btn btn--onbrand" data-stripe="custom" href="https://donate.stripe.com/28EaEQgtP6QOgy23didjO0a" target="_blank" rel="noopener">Give another amount<span class="sr-only"> (opens Stripe in a new tab)</span></a>
+            <a class="btn btn--primary" data-stripe="monthly20" href="https://buy.stripe.com/dRmfZa4L74IGbdI7tydjO03" target="_blank" rel="noopener">Give $20 a month<span class="sr-only"> (opens Stripe in a new tab)</span></a>
+            <a class="btn btn--ghost" data-stripe="custom" href="https://donate.stripe.com/28EaEQgtP6QOgy23didjO0a" target="_blank" rel="noopener">Give another amount<span class="sr-only"> (opens Stripe in a new tab)</span></a>
           </div>
           <p class="small"><a href="{{root}}pages/give.html">Membership dues and other ways to give</a></p>
         </div>
