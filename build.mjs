@@ -68,7 +68,6 @@ const ext = (item) => (item.external ? ' target="_blank" rel="noopener"' : '');
 const extMark = (item) => (item.external ? ' <span class="ext" aria-hidden="true">↗</span><span class="sr-only"> (opens YouTube in a new tab)</span>' : '');
 
 const ICON = {
-  moon: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>',
   chev: '<svg class="i i--chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
 };
 
@@ -83,7 +82,7 @@ function head(meta, root, outPath) {
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(meta.description)}">
   <link rel="canonical" href="${canonical}">
-  <meta name="theme-color" content="${meta.home ? '#0A100E' : '#FBFAF6'}">
+  <meta name="theme-color" content="#FBFAF6">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="IJA Miami">
   <meta property="og:title" content="${esc(title)}">
@@ -97,7 +96,7 @@ function head(meta, root, outPath) {
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
-  <script>document.documentElement.classList.add('js');try{if(localStorage.getItem('ija-theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+  <script>document.documentElement.classList.add('js')</script>
   <link rel="stylesheet" href="${root}css/style.css">
 </head>`;
 }
@@ -137,8 +136,7 @@ function header(meta, root) {
   <header class="head${meta.home ? ' head--over' : ''}">
     <div class="wrap head__in">
       <a class="brand" href="${root}index.html">
-        <img class="brand__logo brand__logo--light" src="${root}assets/logo.png" alt="" width="151" height="240">
-        <img class="brand__logo brand__logo--dark" src="${root}assets/logo-dark.png" alt="" width="151" height="240">
+        <img class="brand__logo" src="${root}assets/logo.png" alt="" width="151" height="240">
         <span class="brand__text"><strong>IJA Miami</strong><small>Islamic Jaffaria Association of Miami, Inc.</small></span>
       </a>
       <nav class="nav" aria-label="Main">${groups}
@@ -146,7 +144,6 @@ function header(meta, root) {
       <div class="head__tools">
         <a class="nextpill" href="${root}pages/prayer-timings.html"><span class="nextpill__k">Next prayer</span><span class="nextpill__v" data-next-prayer-short></span></a>
         <a class="btn btn--primary btn--sm head__give" href="${root}pages/give.html">Give</a>
-        <button type="button" class="iconbtn" data-theme-toggle aria-pressed="false" aria-label="Dark theme">${ICON.moon}</button>
         <button type="button" class="burger" aria-expanded="false" aria-controls="drawer"><span class="burger__bars" aria-hidden="true"></span><span>Menu</span></button>
       </div>
     </div>
@@ -183,8 +180,7 @@ function footer(meta, root) {
       <div class="foot__grid">
         <div class="foot__about">
           <a class="foot__brand" href="${root}index.html">
-            <img class="brand__logo brand__logo--light" src="${root}assets/logo.png" alt="" width="151" height="240">
-            <img class="brand__logo brand__logo--dark" src="${root}assets/logo-dark.png" alt="" width="151" height="240">
+            <img class="brand__logo" src="${root}assets/logo.png" alt="" width="151" height="240">
             <span>IJA Miami</span>
           </a>
           <p>${ORG}<br>A Shia Ithna-Ashari community serving South Florida since 1991.</p>

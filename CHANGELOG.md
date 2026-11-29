@@ -13,7 +13,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 - Navigation reorganised into Visit, What's On, Learn, Get Support and Our Community.
-- Full visual redesign: a calm, modern system with Newsreader headlines and Plus Jakarta Sans, warm off-white pages, a cinematic dark hero with a live "Today at IJA" prayer widget, card-based schedule and events, scroll reveals, and a matching dark theme.
+- Full visual redesign: a calm, modern, light design with Newsreader headlines and Plus Jakarta Sans, warm off-white pages, a live "Today at IJA" prayer widget in the hero, card-based schedule and events, and scroll reveals. The dark theme switch has been removed.
 - Prayer times show Imsak, Fajr, Sunrise, Zohr, Sunset and Maghrib, calculated in Miami time, wrapping to tomorrow's Fajr.
 - Contact form now prepares an email draft and says so; mailing list posts to Mailchimp.
 - Legal name corrected to "Islamic Jaffaria Association of Miami, Inc." and founding year to 1991.

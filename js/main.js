@@ -120,18 +120,22 @@
   function renderSky(svg, t, now) {
     var rise = toMinutes(t.sunrise), set = toMinutes(t.sunset), day = now >= rise && now <= set;
     var xr = rise / 1440 * 400, xs = set / 1440 * 400, x = now / 1440 * 400, y = skyY(now, rise, set);
+    var dayPath = skyPath(rise, set, rise, set);
+    /* Colours come from the stylesheet (classes below) so the chart follows the theme. */
     svg.innerHTML =
       '<defs><linearGradient id="sky-day" gradientUnits="userSpaceOnUse" x1="' + xr.toFixed(1) + '" x2="' + xs.toFixed(1) + '" y1="0" y2="0">' +
-      '<stop offset="0" stop-color="#9FE1CB" stop-opacity=".15"/><stop offset=".5" stop-color="#E9CB8B"/><stop offset="1" stop-color="#9FE1CB" stop-opacity=".15"/></linearGradient>' +
-      '<radialGradient id="sky-glow"><stop offset="0" stop-color="' + (day ? '#FFE7A8' : '#DCEBFF') + '" stop-opacity="' + (day ? '.9' : '.55') + '"/><stop offset="1" stop-color="#FFE7A8" stop-opacity="0"/></radialGradient></defs>' +
-      '<path d="' + skyPath(0, rise, rise, set) + '" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1.5" stroke-dasharray="2 6" stroke-linecap="round"/>' +
-      '<path d="' + skyPath(set, 1440, rise, set) + '" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1.5" stroke-dasharray="2 6" stroke-linecap="round"/>' +
-      '<path d="' + skyPath(rise, set, rise, set) + '" fill="none" stroke="url(#sky-day)" stroke-width="2.5" stroke-linecap="round"/>' +
-      '<line x1="0" y1="84" x2="400" y2="84" stroke="rgba(255,255,255,.16)"/>' +
-      '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="22" fill="url(#sky-glow)"/>' +
-      '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (day ? 6.5 : 5) + '" fill="' + (day ? '#FFE7A8' : '#EAF2FF') + '"/>' +
-      '<text x="' + Math.max(44, xr).toFixed(1) + '" y="121" text-anchor="middle" font-size="11.5" fill="rgba(255,255,255,.62)">Sunrise ' + fmt(t.sunrise).replace(' AM', '') + '</text>' +
-      '<text x="' + Math.min(356, xs).toFixed(1) + '" y="121" text-anchor="middle" font-size="11.5" fill="rgba(255,255,255,.62)">Sunset ' + fmt(t.sunset).replace(' PM', '') + '</text>';
+      '<stop class="sky__edge" offset="0"/><stop class="sky__mid" offset=".5"/><stop class="sky__edge" offset="1"/></linearGradient>' +
+      '<linearGradient id="sky-fill" x1="0" x2="0" y1="0" y2="1"><stop class="sky__fill-top" offset="0"/><stop class="sky__fill-end" offset="1"/></linearGradient>' +
+      '<radialGradient id="sky-glow"><stop class="sky__glow-in" offset="0"/><stop class="sky__glow-out" offset="1"/></radialGradient></defs>' +
+      '<path d="' + dayPath + ' Z" fill="url(#sky-fill)"/>' +
+      '<path class="sky__night" d="' + skyPath(0, rise, rise, set) + '"/>' +
+      '<path class="sky__night" d="' + skyPath(set, 1440, rise, set) + '"/>' +
+      '<path class="sky__day" stroke="url(#sky-day)" d="' + dayPath + '"/>' +
+      '<line class="sky__horizon" x1="0" y1="84" x2="400" y2="84"/>' +
+      (day ? '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="24" fill="url(#sky-glow)"/>' : '') +
+      '<circle class="sky__dot sky__dot--' + (day ? 'day' : 'night') + '" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (day ? 7.5 : 6) + '"/>' +
+      '<text class="sky__label" x="' + Math.max(44, xr).toFixed(1) + '" y="121" text-anchor="middle">Sunrise ' + fmt(t.sunrise).replace(' AM', '') + '</text>' +
+      '<text class="sky__label" x="' + Math.min(356, xs).toFixed(1) + '" y="121" text-anchor="middle">Sunset ' + fmt(t.sunset).replace(' PM', '') + '</text>';
     svg.setAttribute('aria-label', 'The sun’s path today, ' + (day ? 'daytime' : 'night') + '. Sunrise ' + fmt(t.sunrise) + ', sunset ' + fmt(t.sunset) + '.');
   }
 
@@ -478,19 +482,6 @@
     if (burger && drawer) burger.addEventListener('click', function () { toggleDrawer(burger.getAttribute('aria-expanded') !== 'true'); });
   }
 
-  function initTheme() {
-    var btn = $('[data-theme-toggle]');
-    if (!btn) return;
-    function sync() { btn.setAttribute('aria-pressed', String(document.documentElement.getAttribute('data-theme') === 'dark')); }
-    btn.addEventListener('click', function () {
-      var dark = document.documentElement.getAttribute('data-theme') === 'dark';
-      if (dark) document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', 'dark');
-      try { localStorage.setItem('ija-theme', dark ? 'light' : 'dark'); } catch (e) {}
-      sync();
-    });
-    sync();
-  }
-
   /* ---------- Motion ---------- */
   function initReveal() {
     var items = $$('.reveal');
@@ -671,7 +662,7 @@
     $$('[data-year]').forEach(function (el) { el.textContent = miamiParts().year; });
     /* Each part starts on its own, so a problem in one can never leave the
        rest of the page hidden or inert. Rendering comes before the reveal. */
-    [initNav, initTheme, initDialog, renderPrayerBits, initPrayerPage, renderEvents, initCalendar,
+    [initNav, initDialog, renderPrayerBits, initPrayerPage, renderEvents, initCalendar,
       initDraftForms, initSignup, initGiving, initAalim].forEach(function (start) {
       try { start(); } catch (err) { if (window.console) console.error(err); }
     });
