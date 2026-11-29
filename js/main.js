@@ -1,622 +1,575 @@
 /* ==========================================================================
-   IJA MIAMI — Main JavaScript
-   PrayTimes.js Jafari Integration + Site Interactivity
+   IJA Miami — site behaviour
+   Prayer times (Jafari, via PrayTimes.js), navigation, events and calendar,
+   email-draft forms, mailing-list signup, giving thermometer.
+   All dates and times are worked out in Miami time, wherever the visitor is.
    ========================================================================== */
-
-(function() {
+(function () {
   'use strict';
 
-  // Miami coordinates
-  const MIAMI_LAT = 25.7617;
-  const MIAMI_LNG = -80.1918;
+  var CFG = window.IJA_CONFIG || {};
+  var EV = window.IJA_EVENTS || { WEEKLY: [], DATED_EVENTS: [] };
+  var ROOT = (document.querySelector('script[src$="js/main.js"]') || { getAttribute: function () { return './js/main.js'; } })
+    .getAttribute('src').replace('js/main.js', '');
 
-  // Prayer names in display order
-  const PRAYER_NAMES = ['imsak', 'fajr', 'sunrise', 'dhuhr', 'asr', 'sunset', 'maghrib', 'isha', 'midnight'];
-  const PRAYER_LABELS = {
-    imsak: 'Imsak',
-    fajr: 'Fajr',
-    sunrise: 'Sunrise',
-    dhuhr: 'Dhuhr',
-    asr: 'Asr',
-    sunset: 'Sunset',
-    maghrib: 'Maghrib',
-    isha: 'Isha',
-    midnight: 'Midnight'
-  };
+  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  var MON = MONTHS.map(function (m) { return m.slice(0, 3); });
+  var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  var DAY3 = DAYS.map(function (d) { return d.slice(0, 3); });
 
-  // Day names
-  const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-  const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December'];
+  function $(sel, el) { return (el || document).querySelector(sel); }
+  function $$(sel, el) { return Array.prototype.slice.call((el || document).querySelectorAll(sel)); }
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
 
-  // ---------- Timezone Detection ----------
-  function getTimezoneOffset() {
-    // Accurately determine Miami's current UTC offset using Intl API
-    // This correctly handles DST transitions regardless of the viewer's timezone
+  /* ---------- Miami time ---------- */
+  function miamiParts(date) {
+    var out = {};
+    new Intl.DateTimeFormat('en-US', {
+      timeZone: 'America/New_York', hourCycle: 'h23',
+      year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric'
+    }).formatToParts(date || new Date()).forEach(function (p) { if (p.type !== 'literal') out[p.type] = Number(p.value); });
+    out.minutes = out.hour * 60 + out.minute;
+    out.iso = iso(out.year, out.month, out.day);
+    return out;
+  }
+  function iso(y, m, d) { return y + '-' + pad(m) + '-' + pad(d); }
+  /* A calendar day held as UTC noon, so date arithmetic never crosses a DST edge. */
+  function dayFromIso(s) { var p = s.split('-').map(Number); return new Date(Date.UTC(p[0], p[1] - 1, p[2], 12)); }
+  function isoOf(day) { return iso(day.getUTCFullYear(), day.getUTCMonth() + 1, day.getUTCDate()); }
+  function addDays(day, n) { return new Date(day.getTime() + n * 86400000); }
+  function utcOffsetFor(day) {
+    var parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', timeZoneName: 'shortOffset' }).formatToParts(day);
+    for (var i = 0; i < parts.length; i++) {
+      if (parts[i].type === 'timeZoneName') { var m = parts[i].value.match(/GMT([+-]\d+)/); if (m) return Number(m[1]); }
+    }
+    return -5;
+  }
+  function longDate(day) {
+    return DAYS[day.getUTCDay()] + ', ' + MONTHS[day.getUTCMonth()] + ' ' + day.getUTCDate() + ', ' + day.getUTCFullYear();
+  }
+  function hijri(day) {
     try {
-      var now = new Date();
-      var miamiTime = new Intl.DateTimeFormat('en-US', {
-        timeZone: 'America/New_York',
-        hour: 'numeric',
-        hour12: false,
-        timeZoneName: 'shortOffset'
-      }).formatToParts(now);
-      // Extract offset from timeZoneName part (e.g. "GMT-4" or "GMT-5")
-      for (var i = 0; i < miamiTime.length; i++) {
-        if (miamiTime[i].type === 'timeZoneName') {
-          var match = miamiTime[i].value.match(/GMT([+-]?\d+)/);
-          if (match) return parseInt(match[1], 10);
+      var shifted = addDays(day, Number(CFG.HIJRI_ADJUST) || 0);
+      return new Intl.DateTimeFormat('en-US-u-ca-islamic', { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' }).format(shifted);
+    } catch (e) { return ''; }
+  }
+
+  /* ---------- Prayer times ---------- */
+  /* Per the community's guidance we show only the times that matter. */
+  var SHOWN = ['imsak', 'fajr', 'sunrise', 'dhuhr', 'sunset', 'maghrib'];
+  var LABEL = { imsak: 'Imsak', fajr: 'Fajr', sunrise: 'Sunrise', dhuhr: 'Zohr', sunset: 'Sunset', maghrib: 'Maghrib' };
+  var PRAYERS = ['fajr', 'dhuhr', 'maghrib'];
+
+  function timesFor(day) {
+    if (typeof PrayTimes === 'undefined') return null;
+    var pt = new PrayTimes('Jafari');
+    /* dst is passed as 0 because the offset already includes daylight saving. */
+    return pt.getTimes([day.getUTCFullYear(), day.getUTCMonth() + 1, day.getUTCDate()], [CFG.LAT, CFG.LNG], utcOffsetFor(day), 0, '24h');
+  }
+  function toMinutes(t) { var p = String(t).split(':'); return p.length < 2 ? -1 : Number(p[0]) * 60 + Number(p[1]); }
+  function fmt(t) {
+    var p = String(t).split(':'); if (p.length < 2) return '–';
+    var h = Number(p[0]);
+    return ((h % 12) || 12) + ':' + p[1] + ' ' + (h >= 12 ? 'PM' : 'AM');
+  }
+  /* The next prayer. After Maghrib it wraps to tomorrow's Fajr, with tomorrow's date. */
+  function nextPrayer() {
+    var now = miamiParts();
+    var today = dayFromIso(now.iso);
+    var t = timesFor(today);
+    if (!t) return null;
+    for (var i = 0; i < PRAYERS.length; i++) {
+      if (toMinutes(t[PRAYERS[i]]) > now.minutes) return { key: PRAYERS[i], time: t[PRAYERS[i]], day: today, tomorrow: false, times: t };
+    }
+    var tom = addDays(today, 1);
+    return { key: 'fajr', time: timesFor(tom).fajr, day: tom, tomorrow: true, times: t };
+  }
+  function timesHtml(t, nextKey, wide) {
+    return '<dl class="times' + (wide ? ' times--wide' : '') + '">' + SHOWN.map(function (k) {
+      return '<div' + (k === nextKey ? ' class="is-next"' : '') + '><dt>' + LABEL[k] + (k === nextKey ? '<span class="sr-only"> (next prayer)</span>' : '') + '</dt><dd>' + fmt(t[k]) + '</dd></div>';
+    }).join('') + '</dl>';
+  }
+  function nextSentence(n) {
+    return LABEL[n.key] + ' at ' + fmt(n.time) + (n.tomorrow ? ' tomorrow (' + DAY3[n.day.getUTCDay()] + ', ' + MON[n.day.getUTCMonth()] + ' ' + n.day.getUTCDate() + ')' : '');
+  }
+
+  function renderPrayerBits() {
+    var n = nextPrayer();
+    if (!n) return;
+    var today = dayFromIso(miamiParts().iso);
+
+    $$('[data-next-prayer-short]').forEach(function (el) { el.textContent = LABEL[n.key] + ' ' + fmt(n.time) + (n.tomorrow ? ' tomorrow' : ''); });
+
+    var card = $('[data-today-card]');
+    if (card) {
+      $('[data-today-date]', card).textContent = longDate(today);
+      $('[data-today-hijri]', card).textContent = hijri(today);
+      $('[data-today-next]', card).innerHTML = 'Next prayer<b>' + esc(nextSentence(n)) + '</b>';
+      $('[data-today-times]', card).innerHTML = timesHtml(n.times, n.tomorrow ? null : n.key, false);
+      var list = itemsOn(today);
+      $('[data-today-on]', card).innerHTML = list.length
+        ? list.map(function (it) { return '<li><strong>' + esc(it.title) + '</strong> <span>' + esc(it.time) + '</span></li>'; }).join('')
+        : '<li><span>No program is scheduled at the center today. Daily prayers continue as usual.</span></li>';
+    }
+
+    var banner = $('#next-prayer');
+    if (banner) banner.innerHTML = 'Next prayer: <strong>' + esc(nextSentence(n)) + '</strong>';
+  }
+
+  /* Prayer timings page: selected day + month table */
+  function initPrayerPage() {
+    var body = $('#ptable-body');
+    if (!body) return;
+    var now = miamiParts();
+    var todayIso = now.iso;
+    var selected = todayIso;
+    var view = { y: now.year, m: now.month };
+    var strip = $('#weekstrip'), dayTitle = $('#day-title'), dayTimes = $('#day-times'), title = $('#month-title');
+
+    function showDay(isoStr, announce) {
+      selected = isoStr;
+      var day = dayFromIso(isoStr);
+      var n = nextPrayer();
+      var isToday = isoStr === todayIso;
+      dayTitle.textContent = (isToday ? 'Today · ' : '') + longDate(day);
+      $('#day-hijri').textContent = hijri(day);
+      dayTimes.innerHTML = timesHtml(timesFor(day), isToday && n && !n.tomorrow ? n.key : null, true);
+      $$('button', strip).forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.iso === isoStr)); });
+      if (announce) $('#day-live').textContent = 'Showing prayer times for ' + longDate(day);
+    }
+    function renderStrip() {
+      var start = dayFromIso(todayIso), html = '';
+      for (var i = 0; i < 7; i++) {
+        var d = addDays(start, i);
+        html += '<button type="button" data-iso="' + isoOf(d) + '" aria-pressed="false"><span>' + (i === 0 ? 'Today' : DAY3[d.getUTCDay()]) + '</span><b>' + d.getUTCDate() + '</b><span>' + MON[d.getUTCMonth()] + '</span></button>';
+      }
+      strip.innerHTML = html;
+      strip.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) showDay(b.dataset.iso, true); });
+    }
+    function renderMonth() {
+      title.textContent = MONTHS[view.m - 1] + ' ' + view.y;
+      var days = new Date(Date.UTC(view.y, view.m, 0)).getUTCDate(), html = '';
+      for (var d = 1; d <= days; d++) {
+        var day = new Date(Date.UTC(view.y, view.m - 1, d, 12)), t = timesFor(day), isoStr = isoOf(day);
+        var cls = isoStr === todayIso ? 'is-today' : (day.getUTCDay() === 5 ? 'is-fri' : '');
+        html += '<tr' + (cls ? ' class="' + cls + '"' : '') + (isoStr === todayIso ? ' id="today-row"' : '') + '><th scope="row">' + DAY3[day.getUTCDay()] + ' ' + d + (isoStr === todayIso ? '<span class="sr-only"> (today)</span>' : '') + '</th>' +
+          SHOWN.map(function (k) { return '<td>' + fmt(t[k]) + '</td>'; }).join('') + '</tr>';
+      }
+      body.innerHTML = html;
+    }
+    function step(n) {
+      view.m += n;
+      if (view.m < 1) { view.m = 12; view.y--; } else if (view.m > 12) { view.m = 1; view.y++; }
+      renderMonth();
+      $('#day-live').textContent = 'Showing ' + MONTHS[view.m - 1] + ' ' + view.y;
+    }
+    $('#prev-month').addEventListener('click', function () { step(-1); });
+    $('#next-month').addEventListener('click', function () { step(1); });
+    $('#jump-today').addEventListener('click', function () {
+      view = { y: now.year, m: now.month };
+      renderMonth();
+      showDay(todayIso, false);
+      var row = $('#today-row');
+      if (row) { row.scrollIntoView({ block: 'center' }); row.setAttribute('tabindex', '-1'); row.focus({ preventScroll: true }); }
+    });
+    $('#print-month').addEventListener('click', function () { window.print(); });
+
+    renderStrip(); renderMonth(); showDay(todayIso, false);
+  }
+
+  /* ---------- Events ---------- */
+  function effectiveEnd(ev) { return ev.endDate || ev.date; }
+  function upcomingEvents(todayIso) {
+    return EV.DATED_EVENTS.filter(function (e) { return effectiveEnd(e) >= todayIso; }).sort(function (a, b) { return a.date.localeCompare(b.date); });
+  }
+  function pastEvents(todayIso) {
+    return EV.DATED_EVENTS.filter(function (e) { return effectiveEnd(e) < todayIso; }).sort(function (a, b) { return b.date.localeCompare(a.date); });
+  }
+  function registrationOpen(ev, todayIso) { return !ev.registrationDeadline || ev.registrationDeadline >= todayIso; }
+
+  /* Everything happening on one day: dated events first, then weekly programs
+     (skipped when a dated event is that week's instance of the same program). */
+  function itemsOn(day) {
+    var isoStr = isoOf(day), out = [], covered = {};
+    EV.DATED_EVENTS.forEach(function (e) {
+      if (e.date <= isoStr && effectiveEnd(e) >= isoStr) {
+        out.push({ title: e.title, time: e.timeLabel || '', special: !e.weekly, ev: e });
+        if (e.weekly) covered[e.weekly] = true;
+      }
+    });
+    EV.WEEKLY.forEach(function (w) {
+      if (w.day === day.getUTCDay() && !covered[w.key]) out.push({ title: w.title, time: w.time, special: false, weekly: w });
+    });
+    return out;
+  }
+
+  function eventMeta(ev) {
+    var d = dayFromIso(ev.date), parts = [DAYS[d.getUTCDay()]];
+    if (ev.timeLabel) parts.push(ev.timeLabel);
+    if (ev.hijriLabel) parts.push(ev.hijriLabel);
+    if (ev.sponsor === 'Available') parts.push('Sponsorship open');
+    else if (ev.sponsor) parts.push('Sponsor: ' + ev.sponsor);
+    return parts.join(' · ');
+  }
+  function eventHtml(ev, opts) {
+    var d = dayFromIso(ev.date), todayIso = miamiParts().iso, actions = '';
+    if (!opts.past) {
+      if (ev.flyer) {
+        actions += '<button type="button" class="event__flyer" data-flyer="' + esc(ev.id) + '"><img src="' + esc(ROOT + ev.flyer.src) + '" alt="" width="40" height="40" loading="lazy">View flyer</button>';
+      }
+      if (ev.links && registrationOpen(ev, todayIso)) {
+        ev.links.forEach(function (l) {
+          actions += '<a class="btn btn--primary btn--sm" href="' + esc(l.href) + '" target="_blank" rel="noopener">' + esc(l.label) + '<span class="sr-only"> (opens in a new tab)</span></a>';
+        });
+      }
+      if (opts.exports) actions += '<button type="button" class="btn btn--ghost btn--sm" data-ics="' + esc(ev.id) + '">Add to calendar</button>';
+    }
+    var note = '';
+    if (ev.registrationDeadline) {
+      note = registrationOpen(ev, todayIso)
+        ? '<p class="small"><strong>' + esc(ev.metaBadge || '') + '</strong></p>'
+        : '<p class="small"><strong>' + esc(ev.closedBadge || 'Registration closed') + '</strong></p>';
+    }
+    return '<article class="event' + (opts.past ? ' event--past' : '') + '">' +
+      '<div class="event__date"><span>' + MON[d.getUTCMonth()] + '</span><b>' + esc(ev.displayDay || d.getUTCDate()) + '</b><span>' + d.getUTCFullYear() + '</span></div>' +
+      '<div class="event__body"><p class="event__meta">' + (opts.next ? '<span class="event__tag">Next gathering</span>' : '') + esc(eventMeta(ev)) + '</p>' +
+      '<h3>' + esc(ev.title) + '</h3><p>' + esc(ev.summary || ev.desc) + '</p>' + note +
+      (ev.extraLine && !opts.compact ? '<p class="small">' + esc(ev.extraLine) + '</p>' : '') + '</div>' +
+      (actions ? '<div class="event__actions">' + actions + '</div>' : '') + '</article>';
+  }
+
+  /* Calendar export (.ics) */
+  function icsEscape(s) { return String(s || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n'); }
+  function icsEvent(ev) {
+    var d = ev.date.replace(/-/g, ''), lines = ['BEGIN:VEVENT', 'UID:' + ev.id + '@ijamiami.org', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]|\.\d+/g, '')];
+    if (ev.allDay || ev.endDate) {
+      var end = addDays(dayFromIso(effectiveEnd(ev)), 1);
+      lines.push('DTSTART;VALUE=DATE:' + d, 'DTEND;VALUE=DATE:' + isoOf(end).replace(/-/g, ''));
+    } else {
+      lines.push('DTSTART;TZID=America/New_York:' + d + 'T' + (ev.startTime || '19:30').replace(':', '') + '00',
+        'DTEND;TZID=America/New_York:' + d + 'T' + (ev.endTime || '21:30').replace(':', '') + '00');
+    }
+    lines.push('SUMMARY:' + icsEscape(ev.title + ' — IJA Miami'), 'DESCRIPTION:' + icsEscape(ev.desc || ev.summary), 'LOCATION:' + icsEscape(EV.LOCATION_FULL), 'END:VEVENT');
+    return lines.join('\r\n');
+  }
+  function downloadIcs(name, events) {
+    var text = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Islamic Jaffaria Association of Miami, Inc.//Events//EN', 'CALSCALE:GREGORIAN']
+      .concat(events.map(icsEvent), ['END:VCALENDAR']).join('\r\n');
+    var url = URL.createObjectURL(new Blob([text], { type: 'text/calendar;charset=utf-8' }));
+    var a = document.createElement('a');
+    a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+  }
+  function eventById(id) { return EV.DATED_EVENTS.filter(function (e) { return e.id === id; })[0]; }
+
+  /* Dialog — native <dialog> traps focus and returns it to the opener on close. */
+  function openDialog(title, bodyHtml) {
+    var dlg = $('#site-dialog');
+    if (!dlg || !dlg.showModal) return false;
+    $('#site-dialog-title').textContent = title;
+    $('#site-dialog-body').innerHTML = bodyHtml;
+    dlg.showModal();
+    $('#site-dialog-title').focus();
+    return true;
+  }
+  function initDialog() {
+    var dlg = $('#site-dialog');
+    if (!dlg) return;
+    var opener = null;
+    document.addEventListener('click', function (e) {
+      var flyerBtn = e.target.closest('[data-flyer]');
+      if (flyerBtn) {
+        var ev = eventById(flyerBtn.dataset.flyer);
+        if (!ev) return;
+        opener = flyerBtn;
+        var src = ROOT + ev.flyer.src, links = '';
+        if (ev.links && registrationOpen(ev, miamiParts().iso)) {
+          links = ev.links.map(function (l) { return '<a class="btn btn--primary btn--sm" href="' + esc(l.href) + '" target="_blank" rel="noopener">' + esc(l.label) + '</a>'; }).join('');
         }
+        var ok = openDialog(ev.title, '<img src="' + esc(src) + '" alt="' + esc(ev.flyer.alt || ev.title) + '" width="' + (ev.flyer.width || 800) + '" height="' + (ev.flyer.height || 1000) + '">' +
+          '<div class="btn-row">' + links + '<a class="btn btn--ghost btn--sm" href="' + esc(src) + '" target="_blank" rel="noopener">Open full size</a></div>');
+        if (!ok) window.open(src, '_blank');
+        return;
       }
-    } catch(e) {}
-    // Fallback: check if current date is in DST for Eastern time
-    // US DST: 2nd Sunday of March to 1st Sunday of November
-    var d = new Date();
-    var year = d.getFullYear();
-    // Find 2nd Sunday of March
-    var mar = new Date(year, 2, 1);
-    var marSun = 14 - mar.getDay(); // 2nd Sunday
-    if (marSun > 14) marSun -= 7;
-    var dstStart = new Date(year, 2, marSun, 2, 0, 0);
-    // Find 1st Sunday of November
-    var nov = new Date(year, 10, 1);
-    var novSun = nov.getDay() === 0 ? 1 : 8 - nov.getDay();
-    var dstEnd = new Date(year, 10, novSun, 2, 0, 0);
-    var isDST = d >= dstStart && d < dstEnd;
-    return isDST ? -4 : -5;
-  }
-
-  // ---------- Format time to 12h ----------
-  function formatTime12h(timeStr) {
-    if (!timeStr || timeStr === '-----') return '--:--';
-    var parts = timeStr.split(':');
-    if (parts.length < 2) return timeStr;
-    var h = parseInt(parts[0], 10);
-    var m = parts[1];
-    var ampm = h >= 12 ? 'PM' : 'AM';
-    if (h === 0) h = 12;
-    else if (h > 12) h -= 12;
-    return h + ':' + m + ' ' + ampm;
-  }
-
-  // ---------- Parse time string to minutes since midnight ----------
-  function timeToMinutes(timeStr) {
-    if (!timeStr || timeStr === '-----') return -1;
-    var parts = timeStr.split(':');
-    return parseInt(parts[0], 10) * 60 + parseInt(parts[1], 10);
-  }
-
-  // ---------- Get next prayer ----------
-  function getNextPrayer(times) {
-    var now = new Date();
-    var currentMinutes = now.getHours() * 60 + now.getMinutes();
-    
-    // Prayer order for "next prayer" (skip sunrise, sunset, midnight, imsak from highlighting)
-    var activePrayers = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
-    
-    for (var i = 0; i < activePrayers.length; i++) {
-      var name = activePrayers[i];
-      var prayerMin = timeToMinutes(times[name]);
-      if (prayerMin > currentMinutes) {
-        return name;
+      var ics = e.target.closest('[data-ics]');
+      if (ics) {
+        if (ics.dataset.ics === 'all') downloadIcs('ija-miami-upcoming.ics', upcomingEvents(miamiParts().iso));
+        else { var one = eventById(ics.dataset.ics); if (one) downloadIcs('ija-' + one.id + '.ics', [one]); }
+        return;
       }
-    }
-    // If past Isha, next prayer is tomorrow's Fajr
-    return 'fajr';
-  }
-
-  // ---------- Get Hijri Date (approximate) ----------
-  function getHijriDate(date) {
-    try {
-      var formatter = new Intl.DateTimeFormat('en-US-u-ca-islamic', {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric'
-      });
-      return formatter.format(date);
-    } catch (e) {
-      return '';
-    }
-  }
-
-  // ---------- Get Hijri Day Number ----------
-  function getHijriDay(date) {
-    try {
-      var formatter = new Intl.DateTimeFormat('en-US-u-ca-islamic', {
-        day: 'numeric'
-      });
-      return formatter.format(date);
-    } catch (e) {
-      return '';
-    }
-  }
-
-  // ---------- Get offset for a specific date ----------
-  function getOffsetForDate(date) {
-    try {
-      var parts = new Intl.DateTimeFormat('en-US', {
-        timeZone: 'America/New_York',
-        hour: 'numeric',
-        hour12: false,
-        timeZoneName: 'shortOffset'
-      }).formatToParts(date);
-      for (var i = 0; i < parts.length; i++) {
-        if (parts[i].type === 'timeZoneName') {
-          var match = parts[i].value.match(/GMT([+-]?\d+)/);
-          if (match) return parseInt(match[1], 10);
-        }
-      }
-    } catch(e) {}
-    // Fallback — check DST for that specific date
-    var year = date.getFullYear();
-    var mar = new Date(year, 2, 1);
-    var marSun = 14 - mar.getDay();
-    if (marSun > 14) marSun -= 7;
-    var dstStart = new Date(year, 2, marSun, 2, 0, 0);
-    var nov = new Date(year, 10, 1);
-    var novSun = nov.getDay() === 0 ? 1 : 8 - nov.getDay();
-    var dstEnd = new Date(year, 10, novSun, 2, 0, 0);
-    return (date >= dstStart && date < dstEnd) ? -4 : -5;
-  }
-
-  // ---------- Calculate Prayer Times for a Date ----------
-  function getPrayerTimes(date) {
-    if (typeof PrayTimes === 'undefined') {
-      console.warn('PrayTimes library not loaded');
-      return null;
-    }
-    var PT = new PrayTimes('Jafari');
-    var offset = getOffsetForDate(date);
-    // Pass dst=0 explicitly because our offset already includes DST adjustment.
-    // Without this, PrayTimes auto-detects DST from the browser's local timezone
-    // and double-adds +1 hour when the viewer is in an EDT timezone.
-    return PT.getTimes(date, [MIAMI_LAT, MIAMI_LNG], offset, 0);
-  }
-
-  // ---------- Render Home Page Prayer Times ----------
-  function renderHomePrayerTimes() {
-    var container = document.getElementById('home-prayer-times');
-    if (!container) return;
-
-    var dateInfo = document.getElementById('prayer-date-info');
-    var now = new Date();
-    var times = getPrayerTimes(now);
-    if (!times) return;
-
-    // Set date info
-    if (dateInfo) {
-      var gregorian = now.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
-      var hijri = getHijriDate(now);
-      dateInfo.innerHTML = '<div class="gregorian">' + gregorian + '</div>' +
-        (hijri ? '<div class="hijri">' + hijri + '</div>' : '');
-    }
-
-    var nextPrayer = getNextPrayer(times);
-    var html = '';
-
-    PRAYER_NAMES.forEach(function(name) {
-      var isNext = (name === nextPrayer);
-      html += '<div class="prayer-time-card' + (isNext ? ' next-prayer' : '') + '">' +
-        '<div class="prayer-name">' + PRAYER_LABELS[name] + '</div>' +
-        '<div class="prayer-time">' + formatTime12h(times[name]) + '</div>' +
-        '</div>';
+      if (e.target.closest('[data-dialog-close]') || e.target === dlg) dlg.close();
     });
-
-    container.innerHTML = html;
+    dlg.addEventListener('close', function () { if (opener && document.contains(opener)) opener.focus(); opener = null; });
   }
 
-  // ---------- Monthly Prayer Table ----------
-  var currentTableMonth;
-  var currentTableYear;
+  function renderEvents() {
+    var todayIso = miamiParts().iso, up = upcomingEvents(todayIso);
 
-  function renderMonthlyTable(year, month) {
-    var tableBody = document.getElementById('prayer-table-body');
-    var monthTitle = document.getElementById('month-title');
-    if (!tableBody || !monthTitle) return;
-
-    currentTableMonth = month;
-    currentTableYear = year;
-
-    monthTitle.textContent = MONTH_NAMES[month] + ' ' + year;
-
-    var daysInMonth = new Date(year, month + 1, 0).getDate();
-    var today = new Date();
-    var isCurrentMonth = (today.getFullYear() === year && today.getMonth() === month);
-    var todayDate = today.getDate();
-
-    var html = '';
-
-    for (var day = 1; day <= daysInMonth; day++) {
-      var date = new Date(year, month, day);
-      var times = getPrayerTimes(date);
-      if (!times) continue;
-
-      var isToday = isCurrentMonth && day === todayDate;
-      var weekday = WEEKDAYS[date.getDay()];
-      var hijriDay = getHijriDay(date);
-
-      html += '<tr' + (isToday ? ' class="today-row"' : '') + '>';
-      html += '<td>' + day + '</td>';
-      html += '<td>' + weekday + '</td>';
-
-      PRAYER_NAMES.forEach(function(name) {
-        html += '<td>' + formatTime12h(times[name]) + '</td>';
-      });
-
-      html += '</tr>';
+    var home = $('#home-events');
+    if (home) {
+      /* The next few gatherings, weekly programs included only via their dated entries */
+      var pick = up.slice(0, 3);
+      home.innerHTML = pick.length
+        ? pick.map(function (e, i) { return eventHtml(e, { next: i === 0, compact: true }); }).join('')
+        : '<div class="card"><p>The next program has not been announced yet. Weekly gatherings continue: Dua-e-Tawassul on Tuesdays, the Thursday program, and Jumma Prayers on Fridays.</p></div>';
     }
 
-    tableBody.innerHTML = html;
-
-    // Scroll today's row into view
-    if (isCurrentMonth) {
-      var todayRow = tableBody.querySelector('.today-row');
-      if (todayRow) {
-        setTimeout(function() {
-          todayRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }, 300);
+    var week = $('#week');
+    if (week) {
+      var start = dayFromIso(todayIso), html = '';
+      for (var i = 0; i < 7; i++) {
+        var d = addDays(start, i), items = itemsOn(d);
+        html += '<div class="week__day' + (i === 0 ? ' is-today' : '') + '"><div class="week__date"><b>' + DAY3[d.getUTCDay()] + '</b><span>' + MON[d.getUTCMonth()] + ' ' + d.getUTCDate() + '</span></div>' +
+          (items.length
+            ? '<ul class="week__list">' + items.map(function (it) { return '<li' + (it.special ? ' class="is-special"' : '') + '>' + esc(it.title) + ' <span>' + esc(it.time) + '</span></li>'; }).join('') + '</ul>'
+            : '<p class="week__none">Daily prayers</p>') + '</div>';
       }
+      week.innerHTML = html;
     }
+
+    var list = $('#upcoming-events');
+    if (list) {
+      list.innerHTML = up.length
+        ? up.map(function (e, i) { return eventHtml(e, { next: i === 0, exports: true }); }).join('')
+        : '<div class="card"><p>No dated programs are announced right now. The weekly gatherings above continue as usual.</p></div>';
+    }
+    var past = $('#past-events');
+    if (past) past.innerHTML = pastEvents(todayIso).filter(function (e) { return !e.weekly; }).map(function (e) { return eventHtml(e, { past: true }); }).join('');
   }
 
-  function prevMonth() {
-    var m = currentTableMonth - 1;
-    var y = currentTableYear;
-    if (m < 0) { m = 11; y--; }
-    renderMonthlyTable(y, m);
-  }
+  /* Month calendar with keyboard support (arrow keys move between days) */
+  function initCalendar() {
+    var grid = $('#cal-grid');
+    if (!grid) return;
+    var now = miamiParts(), todayIso = now.iso, view = { y: now.year, m: now.month }, selected = todayIso;
+    var title = $('#cal-title'), detail = $('#cal-detail');
 
-  function nextMonth() {
-    var m = currentTableMonth + 1;
-    var y = currentTableYear;
-    if (m > 11) { m = 0; y++; }
-    renderMonthlyTable(y, m);
-  }
-
-  // Expose month navigation globally
-  window.prevMonth = prevMonth;
-  window.nextMonth = nextMonth;
-
-  // ---------- Today's Prayer Times Card (Prayer Timings Page) ----------
-  function renderTodayPrayerCard() {
-    var container = document.getElementById('today-prayer-card');
-    if (!container) return;
-
-    var now = new Date();
-    var times = getPrayerTimes(now);
-    if (!times) return;
-
-    var nextPrayer = getNextPrayer(times);
-    var html = '';
-
-    PRAYER_NAMES.forEach(function(name) {
-      var isNext = (name === nextPrayer);
-      html += '<div class="prayer-time-card' + (isNext ? ' next-prayer' : '') + '">' +
-        '<div class="prayer-name">' + PRAYER_LABELS[name] + '</div>' +
-        '<div class="prayer-time">' + formatTime12h(times[name]) + '</div>' +
-        '</div>';
+    function render(focusIso) {
+      title.textContent = MONTHS[view.m - 1] + ' ' + view.y;
+      var first = new Date(Date.UTC(view.y, view.m - 1, 1, 12)), days = new Date(Date.UTC(view.y, view.m, 0)).getUTCDate();
+      var html = DAY3.map(function (d) { return '<div class="cal__dow" aria-hidden="true">' + d + '</div>'; }).join('');
+      for (var b = 0; b < first.getUTCDay(); b++) html += '<div class="cal__cell cal__cell--blank"></div>';
+      for (var d = 1; d <= days; d++) {
+        var day = new Date(Date.UTC(view.y, view.m - 1, d, 12)), isoStr = isoOf(day), items = itemsOn(day);
+        var special = items.filter(function (i) { return i.special; }).length;
+        var label = longDate(day) + (isoStr === todayIso ? ', today' : '') + ', ' + (items.length ? items.length + (items.length === 1 ? ' program' : ' programs') : 'no programs');
+        html += '<button type="button" class="cal__cell' + (isoStr === todayIso ? ' is-today' : '') + '" data-iso="' + isoStr + '" aria-pressed="' + (isoStr === selected) + '" aria-label="' + esc(label) + '" tabindex="' + (isoStr === (focusIso || selected) ? '0' : '-1') + '">' +
+          '<span class="cal__num">' + d + '</span><span class="cal__dots">' +
+          items.map(function (i) { return '<span class="cal__dot' + (i.special ? ' cal__dot--special' : '') + '"></span>'; }).join('') + '</span></button>';
+      }
+      grid.innerHTML = html;
+      if (!$('[tabindex="0"]', grid)) { var f = $('button', grid); if (f) f.tabIndex = 0; }
+      if (focusIso) { var t = $('[data-iso="' + focusIso + '"]', grid); if (t) t.focus(); }
+    }
+    function show(isoStr) {
+      selected = isoStr;
+      var day = dayFromIso(isoStr), items = itemsOn(day);
+      $$('button', grid).forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.iso === isoStr)); b.tabIndex = b.dataset.iso === isoStr ? 0 : -1; });
+      detail.innerHTML = '<h4>' + esc(longDate(day)) + '</h4>' + (items.length
+        ? '<ul>' + items.map(function (it) {
+          var more = it.ev ? (it.ev.summary || '') : (it.weekly ? it.weekly.note : '');
+          return '<li><strong>' + esc(it.title) + '</strong> <span>' + esc(it.time) + '</span>' + (more ? '<br><span class="small">' + esc(more) + '</span>' : '') +
+            (it.ev ? '<br><button type="button" class="btn btn--ghost btn--sm" data-ics="' + esc(it.ev.id) + '">Add to calendar</button>' : '') + '</li>';
+        }).join('') + '</ul>'
+        : '<p class="muted">No program is scheduled at the center. Daily prayers continue as usual.</p>');
+    }
+    function step(n, focusIso) {
+      view.m += n;
+      if (view.m < 1) { view.m = 12; view.y--; } else if (view.m > 12) { view.m = 1; view.y++; }
+      render(focusIso);
+    }
+    grid.addEventListener('click', function (e) { var b = e.target.closest('button[data-iso]'); if (b) show(b.dataset.iso); });
+    grid.addEventListener('keydown', function (e) {
+      var b = e.target.closest('button[data-iso]');
+      var delta = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
+      if (!b || !delta) return;
+      e.preventDefault();
+      var target = addDays(dayFromIso(b.dataset.iso), delta), tIso = isoOf(target);
+      if (target.getUTCMonth() + 1 !== view.m) { step(delta > 0 ? 1 : -1, tIso); return; }
+      $$('button', grid).forEach(function (x) { x.tabIndex = x.dataset.iso === tIso ? 0 : -1; });
+      $('[data-iso="' + tIso + '"]', grid).focus();
     });
-
-    container.innerHTML = html;
+    $('#cal-prev').addEventListener('click', function () { step(-1); });
+    $('#cal-next').addEventListener('click', function () { step(1); });
+    $('#cal-today').addEventListener('click', function () { view = { y: now.year, m: now.month }; render(todayIso); show(todayIso); });
+    render(); show(todayIso);
   }
 
-  // ---------- Hero Slider ----------
-  function initHeroSlider() {
-    var slides = document.querySelectorAll('.hero-slide');
-    var dots = document.querySelectorAll('.hero-dot');
-    if (slides.length === 0) return;
-
-    var currentSlide = 0;
-    var totalSlides = slides.length;
-    var interval;
-
-    function goToSlide(index) {
-      slides[currentSlide].classList.remove('active');
-      if (dots[currentSlide]) dots[currentSlide].classList.remove('active');
-      currentSlide = (index + totalSlides) % totalSlides;
-      slides[currentSlide].classList.add('active');
-      if (dots[currentSlide]) dots[currentSlide].classList.add('active');
-    }
-
-    function nextSlide() {
-      goToSlide(currentSlide + 1);
-    }
-
-    function prevSlide() {
-      goToSlide(currentSlide - 1);
-    }
-
-    // Auto-rotate
-    function startAutoPlay() {
-      interval = setInterval(nextSlide, 5000);
-    }
-
-    function stopAutoPlay() {
-      clearInterval(interval);
-    }
-
-    // Arrow buttons
-    var prevBtn = document.querySelector('.hero-arrow.prev');
-    var nextBtn = document.querySelector('.hero-arrow.next');
-    if (prevBtn) {
-      prevBtn.addEventListener('click', function() {
-        stopAutoPlay();
-        prevSlide();
-        startAutoPlay();
+  /* ---------- Navigation ---------- */
+  function initNav() {
+    var buttons = $$('.nav__btn');
+    function closeAll(except) {
+      buttons.forEach(function (b) {
+        if (b === except) return;
+        b.setAttribute('aria-expanded', 'false');
+        document.getElementById(b.getAttribute('aria-controls')).hidden = true;
       });
     }
-    if (nextBtn) {
-      nextBtn.addEventListener('click', function() {
-        stopAutoPlay();
-        nextSlide();
-        startAutoPlay();
-      });
-    }
-
-    // Dot navigation
-    dots.forEach(function(dot, i) {
-      dot.addEventListener('click', function() {
-        stopAutoPlay();
-        goToSlide(i);
-        startAutoPlay();
+    buttons.forEach(function (b) {
+      var menu = document.getElementById(b.getAttribute('aria-controls'));
+      b.addEventListener('click', function () {
+        var open = b.getAttribute('aria-expanded') === 'true';
+        closeAll(b);
+        b.setAttribute('aria-expanded', String(!open));
+        menu.hidden = open;
       });
     });
-
-    startAutoPlay();
-  }
-
-  // ---------- Mobile Navigation ----------
-  function initMobileNav() {
-    var hamburger = document.getElementById('nav-hamburger');
-    var mobileNav = document.getElementById('nav-mobile');
-    if (!hamburger || !mobileNav) return;
-
-    hamburger.addEventListener('click', function() {
-      var isOpen = mobileNav.classList.toggle('open');
-      hamburger.setAttribute('aria-expanded', isOpen);
-      // Animate hamburger to X
-      var spans = hamburger.querySelectorAll('span');
-      if (isOpen) {
-        spans[0].style.transform = 'rotate(45deg) translate(5px, 5px)';
-        spans[1].style.opacity = '0';
-        spans[2].style.transform = 'rotate(-45deg) translate(5px, -5px)';
-      } else {
-        spans[0].style.transform = 'none';
-        spans[1].style.opacity = '1';
-        spans[2].style.transform = 'none';
-      }
+    document.addEventListener('click', function (e) { if (!e.target.closest('.nav__group')) closeAll(); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      var open = buttons.filter(function (b) { return b.getAttribute('aria-expanded') === 'true'; })[0];
+      if (open) { closeAll(); open.focus(); }
+      var burger = $('.burger');
+      if (burger && burger.getAttribute('aria-expanded') === 'true') { toggleDrawer(false); burger.focus(); }
     });
 
-    // Close on link click
-    mobileNav.querySelectorAll('.nav__link').forEach(function(link) {
-      link.addEventListener('click', function() {
-        mobileNav.classList.remove('open');
-        var spans = hamburger.querySelectorAll('span');
-        spans[0].style.transform = 'none';
-        spans[1].style.opacity = '1';
-        spans[2].style.transform = 'none';
-      });
-    });
+    var burger = $('.burger'), drawer = $('#drawer');
+    function toggleDrawer(open) {
+      burger.setAttribute('aria-expanded', String(open));
+      drawer.hidden = !open;
+    }
+    if (burger && drawer) burger.addEventListener('click', function () { toggleDrawer(burger.getAttribute('aria-expanded') !== 'true'); });
   }
 
-  // ---------- Dark Mode Toggle ----------
-  function initDarkMode() {
-    var toggle = document.querySelector('[data-theme-toggle]');
-    if (!toggle) return;
-
-    // SVG icons
-    var moonSVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>';
-    var sunSVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
-
-    // Cookie helpers
-    function getDarkModePref() {
-      try {
-        var match = document.cookie.match(/(?:^|;\s*)ijaDarkMode=([^;]*)/);
-        return match ? match[1] : '';
-      } catch(e) { return ''; }
-    }
-    function setDarkModePref(val) {
-      try { document.cookie = 'ijaDarkMode=' + val + ';path=/;max-age=31536000;SameSite=Lax'; } catch(e) {}
-    }
-
-    // Check saved preference
-    if (getDarkModePref() === 'dark') {
-      document.documentElement.setAttribute('data-theme', 'dark');
-      toggle.innerHTML = sunSVG;
-    }
-
-    toggle.addEventListener('click', function() {
-      var current = document.documentElement.getAttribute('data-theme');
-      if (current === 'dark') {
-        document.documentElement.setAttribute('data-theme', '');
-        setDarkModePref('light');
-        toggle.innerHTML = moonSVG;
-      } else {
-        document.documentElement.setAttribute('data-theme', 'dark');
-        setDarkModePref('dark');
-        toggle.innerHTML = sunSVG;
-      }
-    });
-  }
-
-  // ---------- Scroll to Top ----------
-  function initScrollTop() {
-    var btn = document.querySelector('.scroll-top');
+  function initTheme() {
+    var btn = $('[data-theme-toggle]');
     if (!btn) return;
-
-    window.addEventListener('scroll', function() {
-      if (window.scrollY > 300) {
-        btn.classList.add('visible');
-      } else {
-        btn.classList.remove('visible');
-      }
+    function sync() { btn.setAttribute('aria-pressed', String(document.documentElement.getAttribute('data-theme') === 'dark')); }
+    btn.addEventListener('click', function () {
+      var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      if (dark) document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', 'dark');
+      try { localStorage.setItem('ija-theme', dark ? 'light' : 'dark'); } catch (e) {}
+      sync();
     });
-
-    btn.addEventListener('click', function() {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
+    sync();
   }
 
-  // ---------- Scroll Animations ----------
-  function initScrollAnimations() {
-    var elements = document.querySelectorAll('.animate-on-scroll');
-    if (elements.length === 0) return;
-
-    var observer = new IntersectionObserver(function(entries) {
-      entries.forEach(function(entry) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('fade-in-up');
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.1 });
-
-    elements.forEach(function(el) { observer.observe(el); });
-  }
-
-  // ---------- Contact Form (basic) ----------
-  function initContactForm() {
-    var form = document.getElementById('contact-form');
-    if (!form) return;
-
-    form.addEventListener('submit', function(e) {
-      e.preventDefault();
-      alert('Thank you for your message! We will get back to you soon.');
-      form.reset();
-    });
-  }
-
-  // ---------- Signup Form → Google Sheet ----------
-  // HOW TO SET UP:
-  // 1. Open your Google Sheet
-  // 2. Go to Extensions → Apps Script
-  // 3. Paste this code:
-  //    function doPost(e) {
-  //      var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
-  //      var data = JSON.parse(e.postData.contents);
-  //      sheet.appendRow([new Date(), data.firstName, data.lastName, data.email, data.phone]);
-  //      return ContentService.createTextOutput(JSON.stringify({result:'success'}))
-  //        .setMimeType(ContentService.MimeType.JSON);
-  //    }
-  // 4. Deploy → New deployment → Web app → "Anyone" access
-  // 5. Copy the URL and replace GOOGLE_APPS_SCRIPT_URL below
-
-  var GOOGLE_SHEET_URL = 'GOOGLE_APPS_SCRIPT_URL';
-
-  function initSignupForm() {
-    var form = document.getElementById('signup-form');
-    if (!form) return;
-
-    form.addEventListener('submit', function(e) {
-      e.preventDefault();
-
-      var btn = form.querySelector('button[type="submit"]');
-      var originalText = btn.textContent;
-      btn.textContent = 'Sending...';
-      btn.disabled = true;
-
-      var payload = {
-        firstName: form.querySelector('#first-name').value.trim(),
-        lastName: form.querySelector('#last-name').value.trim(),
-        email: form.querySelector('#email').value.trim(),
-        phone: form.querySelector('#phone').value.trim()
-      };
-
-      // Validate
-      if (!payload.firstName || !payload.email) {
-        alert('Please enter at least your first name and email.');
-        btn.textContent = originalText;
-        btn.disabled = false;
-        return;
-      }
-
-      if (GOOGLE_SHEET_URL === 'GOOGLE_APPS_SCRIPT_URL') {
-        // Placeholder — show success for demo
-        alert('Thank you for signing up, ' + payload.firstName + '! (Google Sheet not yet connected)');
-        form.reset();
-        btn.textContent = originalText;
-        btn.disabled = false;
-        return;
-      }
-
-      fetch(GOOGLE_SHEET_URL, {
-        method: 'POST',
-        mode: 'no-cors',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      })
-      .then(function() {
-        alert('Thank you for signing up, ' + payload.firstName + '! We\'ll keep you updated.');
-        form.reset();
-      })
-      .catch(function() {
-        alert('Something went wrong. Please try again or email events@ijamiami.org.');
-      })
-      .finally(function() {
-        btn.textContent = originalText;
-        btn.disabled = false;
-      });
-    });
-  }
-
-  // ---------- Active Nav Link ----------
-  function setActiveNavLink() {
-    var path = window.location.pathname;
-    var links = document.querySelectorAll('.nav__link');
-    links.forEach(function(link) {
-      link.classList.remove('active');
-      var href = link.getAttribute('href');
-      if (!href) return;
-      var hrefPath = href.replace('../', '').replace('./', '');
-      if (path.endsWith(hrefPath)) {
-        link.classList.add('active');
-      }
-      // Home page
-      if ((path === '/' || path.endsWith('/index.html') || path.endsWith('/')) && (hrefPath === 'index.html' || hrefPath === '')) {
-        link.classList.add('active');
-      }
-    });
-  }
-
-  // ---------- Initialize ----------
-  function init() {
-    // Wait for PrayTimes to be available
-    renderHomePrayerTimes();
-    renderTodayPrayerCard();
-
-    // Monthly table (prayer-timings page)
-    if (document.getElementById('prayer-table-body')) {
-      var now = new Date();
-      renderMonthlyTable(now.getFullYear(), now.getMonth());
-
-      // Wire up prev/next month buttons
-      var prevBtn = document.getElementById('prev-month');
-      var nextBtn = document.getElementById('next-month');
-      if (prevBtn) prevBtn.addEventListener('click', prevMonth);
-      if (nextBtn) nextBtn.addEventListener('click', nextMonth);
+  /* ---------- Forms ---------- */
+  function setError(input, message) {
+    var id = input.id + '-error', el = document.getElementById(id);
+    if (!message) {
+      input.removeAttribute('aria-invalid');
+      if (el) el.remove();
+      input.setAttribute('aria-describedby', (input.getAttribute('aria-describedby') || '').replace(id, '').trim());
+      if (!input.getAttribute('aria-describedby')) input.removeAttribute('aria-describedby');
+      return;
     }
-
-    initHeroSlider();
-    initMobileNav();
-    initDarkMode();
-    initScrollTop();
-    initScrollAnimations();
-    initContactForm();
-    initSignupForm();
-    setActiveNavLink();
-
-    // Refresh prayer times every minute
-    setInterval(function() {
-      renderHomePrayerTimes();
-      renderTodayPrayerCard();
-    }, 60000);
+    if (!el) {
+      el = document.createElement('p');
+      el.id = id; el.className = 'error';
+      input.insertAdjacentElement('afterend', el);
+      input.setAttribute('aria-describedby', ((input.getAttribute('aria-describedby') || '') + ' ' + id).trim());
+    }
+    el.textContent = message;
+    input.setAttribute('aria-invalid', 'true');
+  }
+  function validate(form) {
+    var firstBad = null;
+    $$('input, textarea, select', form).forEach(function (input) {
+      if (input.type === 'hidden' || !input.id) return;
+      var v = input.value.trim(), msg = '';
+      var name = (input.labels && input.labels[0] ? input.labels[0].textContent : input.name).replace(/\s*\(.*\)|\s*\*\s*$/g, '').trim();
+      if (input.required && !v) msg = name + ' is required.';
+      else if (input.type === 'email' && v && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) msg = 'Please enter an email address like name@example.com.';
+      setError(input, msg);
+      if (msg && !firstBad) firstBad = input;
+    });
+    if (firstBad) firstBad.focus();
+    return !firstBad;
+  }
+  function copyText(text, btn) {
+    function done(ok) {
+      var old = btn.textContent;
+      btn.textContent = ok ? 'Copied' : 'Copy failed — select and copy by hand';
+      setTimeout(function () { btn.textContent = old; }, 2500);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+    else {
+      var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+      var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+      ta.remove(); done(ok);
+    }
   }
 
-  // Run on DOM ready
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
-  } else {
-    init();
+  /* Email-draft forms: the site has no server. The form prepares an email in the
+     visitor's own mail app and says so plainly; nothing is sent by the website. */
+  function initDraftForms() {
+    $$('form[data-draft]').forEach(function (form) {
+      var status = $('.form__status', form.parentNode);
+      form.setAttribute('novalidate', '');
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (!validate(form)) return;
+        var to = CFG[form.dataset.draft] || CFG.GENERAL_EMAIL;
+        var get = function (n) { var el = form.elements[n]; return el ? el.value.trim() : ''; };
+        var subject = (form.dataset.subject ? form.dataset.subject + ': ' : '') + (get('subject') || get('topic') || 'Message from the IJA Miami website');
+        var body = get('message') + '\n\n— ' + get('name') + (get('email') ? '\n' + get('email') : '') + (get('phone') ? '\n' + get('phone') : '');
+        var href = 'mailto:' + to + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+        status.innerHTML = '<p><strong>Your message is ready, but it has not been sent yet.</strong> This website cannot send email. Open the draft in your email app and press send, or copy the details into your webmail.</p>' +
+          '<div class="btn-row" style="margin-top:.9rem"><a class="btn btn--primary btn--sm" href="' + esc(href) + '">Open in my email app</a>' +
+          '<button type="button" class="btn btn--ghost btn--sm" data-copy="' + esc(to) + '">Copy address</button>' +
+          '<button type="button" class="btn btn--ghost btn--sm" data-copy="' + esc('Subject: ' + subject + '\n\n' + body) + '">Copy message</button></div>' +
+          '<p class="small" style="margin-top:.75rem">To: ' + esc(to) + '</p>';
+        status.setAttribute('tabindex', '-1');
+        status.focus();
+      });
+    });
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-copy]');
+      if (b) copyText(b.dataset.copy, b);
+    });
   }
 
+  /* Mailing list: a normal form post to Mailchimp in a new tab, so nothing typed
+     here is lost if Mailchimp is slow or blocked. */
+  function initSignup() {
+    var form = $('#signup-form');
+    if (!form) return;
+    form.setAttribute('novalidate', '');
+    form.addEventListener('submit', function (e) {
+      if (!validate(form)) { e.preventDefault(); return; }
+      $('#signup-status').innerHTML = '<p><strong>One more step.</strong> Mailchimp has opened in a new tab. Follow the confirmation there to finish joining. Your details are still in the form above in case you need to try again.</p>';
+    });
+  }
+
+  /* ---------- Giving ---------- */
+  function money(n) { return '$' + Math.round(n).toLocaleString('en-US'); }
+  function initGiving() {
+    var c = CFG.CAMPAIGN || {};
+    $$('[data-thermo]').forEach(function (el) {
+      var goal = c.goal || 100000, raised = Math.max(0, c.raised || 0), pct = Math.min(100, (raised / goal) * 100);
+      var top = raised > 0
+        ? '<span class="thermo__raised">' + money(raised) + '</span><span>raised of our ' + money(goal) + ' goal</span>'
+        : '<span class="thermo__raised">' + money(goal) + '</span><span>our goal. The campaign has just opened.</span>';
+      el.innerHTML = '<div class="thermo__top">' + top + '</div>' +
+        '<div class="thermo__bar" role="progressbar" aria-label="Fundraising progress" aria-valuemin="0" aria-valuemax="' + goal + '" aria-valuenow="' + raised + '" aria-valuetext="' + money(raised) + ' of ' + money(goal) + '"><div class="thermo__fill" style="width:' + pct + '%"></div></div>' +
+        '<div class="thermo__marks" aria-hidden="true"><span>$0</span><span>' + money(goal / 4) + '</span><span>' + money(goal / 2) + '</span><span>' + money(goal * 0.75) + '</span><span>' + money(goal) + '</span></div>' +
+        (c.asOf ? '<p class="small">Updated ' + esc(c.asOf) + '</p>' : '');
+    });
+    $$('[data-stripe]').forEach(function (a) { var url = (CFG.STRIPE || {})[a.dataset.stripe]; if (url) a.href = url; });
+  }
+
+  /* Resident Aalim's direct line appears once the number is set in site-config.js */
+  function initAalim() {
+    var phone = CFG.AALIM_PHONE;
+    $$('[data-aalim-phone]').forEach(function (el) {
+      if (!phone) return;
+      var d = phone.replace(/\D/g, '').slice(-10);
+      el.innerHTML = '<a href="tel:' + esc(phone) + '">(' + d.slice(0, 3) + ') ' + d.slice(3, 6) + '-' + d.slice(6) + '</a>';
+    });
+    $$('[data-aalim-email]').forEach(function (el) { el.textContent = CFG.AALIM_EMAIL; if (el.tagName === 'A') el.href = 'mailto:' + CFG.AALIM_EMAIL; });
+  }
+
+  function init() {
+    $$('[data-year]').forEach(function (el) { el.textContent = miamiParts().year; });
+    initNav(); initTheme(); initDialog();
+    renderPrayerBits(); initPrayerPage();
+    renderEvents(); initCalendar();
+    initDraftForms(); initSignup(); initGiving(); initAalim();
+    setInterval(renderPrayerBits, 60000);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

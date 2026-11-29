@@ -1,0 +1,77 @@
+<!--meta {"out":"pages/events.html","title":"Events & calendar","section":"whats-on","description":"Upcoming programs at IJA Miami: weekly gatherings, majalis, celebrations and special events, with a monthly calendar and calendar downloads."}-->
+<section class="pagehead">
+  <div class="wrap">
+    <p class="crumbs"><a href="{{root}}index.html">Home</a> / What’s On</p>
+    <h1>Events &amp; calendar</h1>
+    <p class="lede">Weekly gatherings, majalis, celebrations and special programs. Everyone is welcome.</p>
+    <div class="btn-row">
+      <a class="btn btn--gold" href="#calendar">Monthly calendar</a>
+      <a class="btn btn--onbrand" href="{{live}}" target="_blank" rel="noopener">Watch live on YouTube<span class="sr-only"> (new tab)</span></a>
+    </div>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="wrap">
+    <div class="section-head"><h2>Every week</h2></div>
+    <div class="grid-4">
+      <div class="card"><p class="kicker">Tuesdays</p><h3>Dua-e-Tawassul</h3><p>7:30 to 8:30 PM</p></div>
+      <div class="card"><p class="kicker">Thursdays</p><h3>Thursday program</h3><p>7:30 to 9:30 PM. Salaat, Dua-e-Kumail, lectures in English and Urdu, Ziaraat. Niaz should arrive by 8:15 PM.</p></div>
+      <div class="card"><p class="kicker">Fridays</p><h3>Jumma Prayers</h3><p>Khutba 12:20 PM sharp. Salaat 12:50 PM sharp.</p></div>
+      <div class="card"><p class="kicker">Sundays</p><h3>IJEC Sunday School</h3><p>9:45 AM to 1:30 PM during the school year. <a href="{{root}}ijec/index.html">About IJEC</a></p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--sand" aria-labelledby="up-h">
+  <div class="wrap">
+    <div class="section-head section-head--split">
+      <div>
+        <h2 id="up-h">Upcoming programs</h2>
+        <p>Hijri dates are given in Shab format (the night of that date), as announced by IJA.</p>
+      </div>
+      <button type="button" class="btn btn--ghost" data-ics="all">Add all to my calendar</button>
+    </div>
+    <div class="events" id="upcoming-events">
+      <div class="card"><p>The list of upcoming programs needs JavaScript. For the current schedule, call the center at <a href="tel:+13055576835">(305) 557-6835</a>.</p></div>
+    </div>
+    <div class="notice" style="margin-top:1.5rem">
+      <p><strong>Would you like to sponsor a program?</strong> Contact Br. Jawaid Rizvi at <a href="tel:+13053434910">(305) 343-4910</a>, Sr. Shakeela Hazuri Asif at <a href="tel:+17864886999">(786) 488-6999</a>, or <a href="mailto:events@ijamiami.org">events@ijamiami.org</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="calendar" aria-labelledby="cal-h">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="cal-h">Monthly calendar</h2>
+      <p>Choose a day to see what is on. With a keyboard, use the arrow keys to move between days.</p>
+    </div>
+    <div class="cal-layout">
+      <div class="cal">
+        <div class="cal__bar">
+          <button type="button" class="btn btn--ghost btn--sm" id="cal-prev" aria-label="Previous month">Previous</button>
+          <h3 id="cal-title" aria-live="polite"></h3>
+          <button type="button" class="btn btn--ghost btn--sm" id="cal-next" aria-label="Next month">Next</button>
+        </div>
+        <div class="cal__grid" id="cal-grid"></div>
+        <div class="cal__legend">
+          <span><span class="cal__dot"></span> Weekly program</span>
+          <span><span class="cal__dot cal__dot--special"></span> Special program</span>
+          <button type="button" class="btn btn--ghost btn--sm" id="cal-today">Today</button>
+        </div>
+      </div>
+      <div class="cal__detail" id="cal-detail" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--sand" aria-labelledby="past-h">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="past-h">Past programs</h2>
+      <p>Recordings of many programs are on the <a href="https://www.youtube.com/@IJAMiami" target="_blank" rel="noopener">IJA Miami YouTube channel<span class="sr-only"> (new tab)</span></a>.</p>
+    </div>
+    <div class="events" id="past-events"></div>
+  </div>
+</section>

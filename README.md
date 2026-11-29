@@ -78,3 +78,14 @@ We welcome contributions. Please read our [Contributing Guide](CONTRIBUTING.md) 
 ## License
 
 MIT License — see [LICENSE](LICENSE) for details.
+
+## Editing the site (community-hub branch)
+
+Every page shares one header, menu and footer, so pages are assembled by a small build script with no dependencies.
+
+- Page content lives in `src/pages/` and `src/ijec/`. Edit those, not the generated `index.html`, `pages/` or `ijec/` files.
+- The shared header, navigation and footer are in `build.mjs`.
+- Run `node build.mjs` after any change. It rebuilds every page and the sitemap, and fails if an internal link, anchor or asset is broken.
+- Events and the weekly schedule: `js/events-data.js`. Past events archive themselves by Miami date.
+- Settings people will change (Hijri date adjustment, fundraising total, Resident Aalim's phone and mailbox, Stripe links): `js/site-config.js`.
+- IJEC is its own sub-site under `ijec/`.

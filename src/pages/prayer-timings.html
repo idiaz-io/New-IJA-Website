@@ -1,0 +1,49 @@
+<!--meta {"out":"pages/prayer-timings.html","title":"Prayer times","section":"visit","description":"Daily Jafari prayer times for IJA Miami in Hialeah Gardens: Imsak, Fajr, Sunrise, Zohr, Sunset and Maghrib, with a full monthly table."}-->
+<section class="pagehead">
+  <div class="wrap">
+    <p class="crumbs"><a href="{{root}}index.html">Home</a> / <a href="{{root}}pages/visit.html">Visit</a> / Prayer times</p>
+    <h1>Prayer times</h1>
+    <p class="lede" id="next-prayer" aria-live="polite">Calculated for Miami by the Jafari method.</p>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="wrap stack">
+    <div>
+      <h2 id="day-title">Today</h2>
+      <p class="kicker" id="day-hijri"></p>
+    </div>
+    <div id="day-times"><p class="muted">Prayer times are calculated in your browser and need JavaScript.</p></div>
+    <div>
+      <h3 class="sr-only">Choose another day this week</h3>
+      <div class="weekstrip" id="weekstrip"></div>
+    </div>
+    <p class="sr-only" id="day-live" role="status"></p>
+    <div class="notice notice--gold">
+      <p><strong>Jumma Prayers, every Friday:</strong> Khutba at 12:20 PM sharp, Salaat at 12:50 PM sharp.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section section--sand">
+  <div class="wrap">
+    <div class="tablebar">
+      <h2 id="month-title">This month</h2>
+      <div class="btn-row">
+        <button type="button" class="btn btn--ghost btn--sm" id="prev-month">Previous month</button>
+        <button type="button" class="btn btn--primary btn--sm" id="jump-today">Jump to today</button>
+        <button type="button" class="btn btn--ghost btn--sm" id="next-month">Next month</button>
+        <button type="button" class="btn btn--ghost btn--sm" id="print-month">Print</button>
+      </div>
+    </div>
+    <div class="table-scroll" tabindex="0" role="region" aria-labelledby="month-title">
+      <table class="ptable">
+        <thead><tr><th scope="col">Day</th><th scope="col">Imsak</th><th scope="col">Fajr</th><th scope="col">Sunrise</th><th scope="col">Zohr</th><th scope="col">Sunset</th><th scope="col">Maghrib</th></tr></thead>
+        <tbody id="ptable-body"></tbody>
+      </table>
+    </div>
+    <div class="prose" style="margin-top:1.5rem">
+      <p class="small muted">Times follow the Jafari (Shia Ithna-Ashari) method: Fajr at 16°, Maghrib shortly after sunset. Asr may be prayed after Zohr and Isha after Maghrib. Hijri dates on this page are calculated and can differ by a day from the local moon sighting; IJA announces each new month through the <a href="{{root}}index.html#signup-h">Message Center</a>.</p>
+    </div>
+  </div>
+</section>
