@@ -7,7 +7,7 @@
   <title>IJA Miami — Islamic Jaffaria Association of Miami, Inc.</title>
   <meta name="description" content="Islamic Jaffaria Association of Miami, Inc. — a Shia Ithna-Ashari community in Hialeah Gardens serving South Florida since 1991. Today's prayer times, this week's programs, Sunday school, and support for families.">
   <link rel="canonical" href="https://www.ijamiami.org/">
-  <meta name="theme-color" content="#FBF6EA">
+  <meta name="theme-color" content="#0A100E">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="IJA Miami">
   <meta property="og:title" content="IJA Miami — Islamic Jaffaria Association of Miami, Inc.">
@@ -20,24 +20,14 @@
   <link rel="manifest" href="./site.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=El+Messiri:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
-  <script>try{if(localStorage.getItem('ija-theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+  <script>document.documentElement.classList.add('js');try{if(localStorage.getItem('ija-theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
   <link rel="stylesheet" href="./css/style.css">
 </head>
 <body>
   <a class="skip" href="#main">Skip to main content</a>
 
-  <div class="util">
-    <div class="wrap util__in">
-      <a href="https://www.google.com/maps/search/?api=1&query=10554+NW+132nd+St,+Hialeah+Gardens,+FL+33018" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.500C19 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg><span>10554 NW 132nd St, Hialeah Gardens, FL 33018</span><span class="sr-only"> (opens Google Maps in a new tab)</span></a>
-      <div class="util__right">
-        <a href="tel:+13055576835"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg><span>(305) 557-6835</span></a>
-        <a href="https://www.youtube.com/@IJAMiami/streams" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M10.500 9.500v5l4-2.500z"/></svg><span>Watch live</span><span class="sr-only"> (opens YouTube in a new tab)</span></a>
-      </div>
-    </div>
-  </div>
-
-  <header class="head">
+  <header class="head head--over">
     <div class="wrap head__in">
       <a class="brand" href="./index.html">
         <img class="brand__logo brand__logo--light" src="./assets/logo.png" alt="" width="151" height="240">
@@ -67,9 +57,9 @@
         </div>
       </nav>
       <div class="head__tools">
-        <a class="nextpill" href="./pages/prayer-timings.html"><span class="nextpill__k">Prayer times</span><span class="nextpill__v" data-next-prayer-short></span></a>
-        <a class="btn btn--gold btn--sm" href="./pages/give.html">Give</a>
-        <button type="button" class="iconbtn" data-theme-toggle aria-pressed="false" aria-label="Dark theme"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8 8 0 0 1 9.500 4 8 8 0 1 0 20 14.500z"/></svg></button>
+        <a class="nextpill" href="./pages/prayer-timings.html"><span class="nextpill__k">Next prayer</span><span class="nextpill__v" data-next-prayer-short></span></a>
+        <a class="btn btn--primary btn--sm head__give" href="./pages/give.html">Give</a>
+        <button type="button" class="iconbtn" data-theme-toggle aria-pressed="false" aria-label="Dark theme"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
         <button type="button" class="burger" aria-expanded="false" aria-controls="drawer"><span class="burger__bars" aria-hidden="true"></span><span>Menu</span></button>
       </div>
     </div>
@@ -97,148 +87,130 @@
           <ul><li><a href="./pages/our-community.html">About IJA</a></li><li><a href="./pages/governing-body.html">Governing body</a></li><li><a href="./ijec/index.html">IJEC Sunday School</a></li><li><a href="./pages/give.html">Give &amp; membership</a></li></ul>
         </details>
         <div class="drawer__actions">
-          <a class="btn btn--primary" href="./pages/prayer-timings.html">Prayer times</a>
-          <a class="btn btn--gold" href="./pages/give.html">Give</a>
+          <a class="btn btn--ghost" href="./pages/prayer-timings.html">Prayer times</a>
+          <a class="btn btn--primary" href="./pages/give.html">Give</a>
         </div>
       </div>
     </nav>
   </header>
-  <a class="nextbar" href="./pages/prayer-timings.html"><span>Next prayer</span><strong data-next-prayer-short></strong><u>All times</u></a>
 
   <main id="main">
 <section class="hero">
   <div class="wrap hero__grid">
-    <div class="hero__copy">
-      <p class="hero__salaam" lang="ar" dir="rtl">السلام عليكم</p>
-      <h1>Welcome to <em>IJA Miami</em></h1>
-      <p class="lede">We are a Shia Ithna-Ashari community in Hialeah Gardens. Since 1991 we have come together to pray, learn and look after one another, following the Holy Qur’an and the Ahlulbayt (A.S.). Whether you have come for decades or this is your first visit, there is a place for you here.</p>
+    <div class="reveal">
+      <p class="hero__eyebrow">Islamic Jaffaria Association of Miami, Inc. · Since 1991</p>
+      <h1>A place to pray, learn and <em>belong</em> in South Florida.</h1>
+      <p class="lede">We are a Shia Ithna-Ashari community in Hialeah Gardens, following the Holy Qur’an and the Ahlulbayt (A.S.). Whether you have come for decades or this is your first visit, there is a place for you here.</p>
       <div class="btn-row">
-        <a class="btn btn--primary" href="./pages/visit.html">Plan your first visit</a>
-        <a class="btn btn--ghost" href="./pages/events.html">See what’s on</a>
+        <a class="btn btn--light" href="./pages/visit.html">Plan your first visit</a>
+        <a class="btn btn--glass" href="./pages/events.html">See what’s on</a>
       </div>
-      <p class="hero__meta"><strong>Jumma Prayers every Friday.</strong> Khutba 12:20 PM, Salaat 12:50 PM. <a href="https://www.google.com/maps/search/?api=1&query=10554+NW+132nd+St,+Hialeah+Gardens,+FL+33018" target="_blank" rel="noopener">Get directions<span class="sr-only"> (opens Google Maps in a new tab)</span></a></p>
+      <div class="hero__meta">
+        <p><b>Jumma Prayers</b>Fridays · Khutba 12:20 PM</p>
+        <p><b>Thursday program</b>7:30 PM · Dua-e-Kumail</p>
+        <p><b>Sunday school</b>9:45 AM · IJEC</p>
+      </div>
     </div>
-    <div class="hero__art">
-      <svg class="portal" viewBox="0 0 440 580" role="img" aria-label="The sky over IJA Miami, with the next prayer time" data-portal-label>
-  <defs>
-    <pattern id="hero-tile" width="80" height="80" patternUnits="userSpaceOnUse"><rect width="80" height="80" fill="#0B4A3C"/><polygon points="20.00,0.00 25.86,5.86 34.14,5.86 34.14,14.14 40.00,20.00 34.14,25.86 34.14,34.14 25.86,34.14 20.00,40.00 14.14,34.14 5.86,34.14 5.86,25.86 0.00,20.00 5.86,14.14 5.86,5.86 14.14,5.86" fill="#1F8C80" stroke="#F6ECD3" stroke-width="2"/><polygon points="20.00,11.60 22.46,14.06 25.94,14.06 25.94,17.54 28.40,20.00 25.94,22.46 25.94,25.94 22.46,25.94 20.00,28.40 17.54,25.94 14.06,25.94 14.06,22.46 11.60,20.00 14.06,17.54 14.06,14.06 17.54,14.06" fill="#FBF6EA"/><polygon points="60.00,0.00 65.86,5.86 74.14,5.86 74.14,14.14 80.00,20.00 74.14,25.86 74.14,34.14 65.86,34.14 60.00,40.00 54.14,34.14 45.86,34.14 45.86,25.86 40.00,20.00 45.86,14.14 45.86,5.86 54.14,5.86" fill="#D9A441" stroke="#F6ECD3" stroke-width="2"/><polygon points="60.00,11.60 62.46,14.06 65.94,14.06 65.94,17.54 68.40,20.00 65.94,22.46 65.94,25.94 62.46,25.94 60.00,28.40 57.54,25.94 54.06,25.94 54.06,22.46 51.60,20.00 54.06,17.54 54.06,14.06 57.54,14.06" fill="#FBF6EA"/><polygon points="20.00,40.00 25.86,45.86 34.14,45.86 34.14,54.14 40.00,60.00 34.14,65.86 34.14,74.14 25.86,74.14 20.00,80.00 14.14,74.14 5.86,74.14 5.86,65.86 0.00,60.00 5.86,54.14 5.86,45.86 14.14,45.86" fill="#D9A441" stroke="#F6ECD3" stroke-width="2"/><polygon points="20.00,51.60 22.46,54.06 25.94,54.06 25.94,57.54 28.40,60.00 25.94,62.46 25.94,65.94 22.46,65.94 20.00,68.40 17.54,65.94 14.06,65.94 14.06,62.46 11.60,60.00 14.06,57.54 14.06,54.06 17.54,54.06" fill="#FBF6EA"/><polygon points="60.00,40.00 65.86,45.86 74.14,45.86 74.14,54.14 80.00,60.00 74.14,65.86 74.14,74.14 65.86,74.14 60.00,80.00 54.14,74.14 45.86,74.14 45.86,65.86 40.00,60.00 45.86,54.14 45.86,45.86 54.14,45.86" fill="#1F8C80" stroke="#F6ECD3" stroke-width="2"/><polygon points="60.00,51.60 62.46,54.06 65.94,54.06 65.94,57.54 68.40,60.00 65.94,62.46 65.94,65.94 62.46,65.94 60.00,68.40 57.54,65.94 54.06,65.94 54.06,62.46 51.60,60.00 54.06,57.54 54.06,54.06 57.54,54.06" fill="#FBF6EA"/><rect x="-2.8000000000000003" y="-2.8000000000000003" width="5.6000000000000005" height="5.6000000000000005" transform="rotate(45 0 0)" fill="#F6ECD3"/><rect x="37.2" y="-2.8000000000000003" width="5.6000000000000005" height="5.6000000000000005" transform="rotate(45 40 0)" fill="#F6ECD3"/><rect x="-2.8000000000000003" y="37.2" width="5.6000000000000005" height="5.6000000000000005" transform="rotate(45 0 40)" fill="#F6ECD3"/><rect x="37.2" y="37.2" width="5.6000000000000005" height="5.6000000000000005" transform="rotate(45 40 40)" fill="#F6ECD3"/><rect x="77.2" y="-2.8000000000000003" width="5.6000000000000005" height="5.6000000000000005" transform="rotate(45 80 0)" fill="#F6ECD3"/><rect x="-2.8000000000000003" y="77.2" width="5.6000000000000005" height="5.6000000000000005" transform="rotate(45 0 80)" fill="#F6ECD3"/><rect x="77.2" y="37.2" width="5.6000000000000005" height="5.6000000000000005" transform="rotate(45 80 40)" fill="#F6ECD3"/><rect x="37.2" y="77.2" width="5.6000000000000005" height="5.6000000000000005" transform="rotate(45 40 80)" fill="#F6ECD3"/><rect x="77.2" y="77.2" width="5.6000000000000005" height="5.6000000000000005" transform="rotate(45 80 80)" fill="#F6ECD3"/></pattern>
-    <clipPath id="hero-clip"><path d="M70,580 L70,270 C70,185 135,135 220,62 C305,135 370,185 370,270 L370,580 Z"/></clipPath>
-    <linearGradient id="hero-sky" x1="0" y1="0" x2="0" y2="1"><stop data-sky offset="0" stop-color="#8FD0CC"/><stop data-sky offset=".62" stop-color="#F7E9C4"/><stop data-sky offset="1" stop-color="#F7E9C4"/></linearGradient>
-    <radialGradient id="hero-glow"><stop offset="0" stop-color="#FFF3C4" stop-opacity=".85"/><stop offset="1" stop-color="#FFF3C4" stop-opacity="0"/></radialGradient>
-    <mask id="hero-crescent"><circle r="15" fill="#fff"/><circle cx="7" cy="-5" r="13" fill="#000"/></mask>
-  </defs>
-  <rect width="440" height="580" rx="6" fill="#072E26"/>
-  <rect x="12" y="12" width="416" height="568" fill="url(#hero-tile)"/>
-  <rect x="12" y="12" width="416" height="568" fill="none" stroke="#D9A441" stroke-width="2"/>
-  <path d="M70,580 L70,270 C70,185 135,135 220,62 C305,135 370,185 370,270 L370,580 Z" fill="none" stroke="#072E26" stroke-width="30"/>
-  <path d="M70,580 L70,270 C70,185 135,135 220,62 C305,135 370,185 370,270 L370,580 Z" fill="none" stroke="#F6ECD3" stroke-width="20"/>
-  <path d="M70,580 L70,270 C70,185 135,135 220,62 C305,135 370,185 370,270 L370,580 Z" fill="none" stroke="#D9A441" stroke-width="2.5"/>
-  <g clip-path="url(#hero-clip)">
-    <rect x="60" y="50" width="320" height="540" fill="url(#hero-sky)"/>
-    <g data-stars fill="#FDF6DC" opacity="0"><circle cx="150" cy="210" r="1.6"/><circle cx="262" cy="165" r="1.9"/><circle cx="205" cy="128" r="1.4"/><circle cx="118" cy="290" r="1.5"/><circle cx="318" cy="262" r="1.7"/><circle cx="238" cy="232" r="1.2"/><circle cx="178" cy="300" r="1.3"/><circle cx="296" cy="330" r="1.4"/><circle cx="135" cy="352" r="1.2"/><circle cx="342" cy="372" r="1.3"/><circle cx="222" cy="92" r="1.2"/><circle cx="270" cy="295" r="1.1"/><circle cx="96" cy="388" r="1.2"/></g>
-    <path data-arc d="M92,430 A128 210 0 0 1 348,430" fill="none" stroke="#0B4A3C" stroke-opacity=".4" stroke-width="1.5" stroke-dasharray="2 7" stroke-linecap="round"/>
-    <g data-orb transform="translate(220,220)">
-      <circle data-glow r="42" fill="url(#hero-glow)"/>
-      <circle data-sun r="15" fill="#E9A92B"/>
-      <circle data-moon r="15" fill="#FDF6DC" mask="url(#hero-crescent)" opacity="0"/>
-    </g>
-    <g data-land fill="#0B4A3C">
-      <rect x="60" y="430" width="320" height="160"/><rect x="146" y="398" width="148" height="34"/><rect x="176" y="380" width="88" height="20"/>
-      <path d="M178,382 C150,350 172,316 220,292 C268,316 290,350 262,382 Z"/><rect x="218.500" y="270" width="3" height="26"/><circle cx="220" cy="268" r="4"/>
-      <g id="hero-minaret"><rect x="102" y="306" width="16" height="126"/><rect x="97" y="322" width="26" height="7"/><rect x="99" y="372" width="22" height="5"/><path d="M102,308 C100,292 110,286 110,274 C110,286 120,292 118,308 Z"/><rect x="109" y="262" width="2" height="14"/></g>
-      <use href="#hero-minaret" transform="translate(220,0)"/>
-      <path d="M146,400 q12,-16 24,0 Z"/><path d="M270,400 q12,-16 24,0 Z"/>
-    </g>
-    <text x="220" y="474" text-anchor="middle" font-family="'Source Sans 3',system-ui,sans-serif" font-size="16" fill="#CFE3DA">Next prayer</text>
-    <text data-portal-next x="220" y="515" text-anchor="middle" font-family="'El Messiri',Georgia,serif" font-weight="700" font-size="37" fill="#FBF6EA">Prayer times</text>
-    <text data-portal-in x="220" y="545" text-anchor="middle" font-family="'Source Sans 3',system-ui,sans-serif" font-weight="600" font-size="16" fill="#E9C46A"></text></g>
-</svg>
-    </div>
-  </div>
-</section>
-<div class="tileband" aria-hidden="true"></div>
 
-<section class="daybar" data-today-card aria-labelledby="today-h">
-  <div class="wrap daybar__in">
-    <div>
-      <h2 id="today-h">Today at IJA</h2>
-      <p class="daybar__date"><span data-today-date></span><br><b data-today-hijri></b></p>
-      <ul class="daybar__on" data-today-on aria-label="At the center today"></ul>
-    </div>
-    <div>
-      <p class="sr-only" data-today-next aria-live="polite"></p>
-      <div data-today-times><p class="muted">Prayer times are calculated in your browser and need JavaScript. <a href="./pages/prayer-timings.html">Open the prayer times page</a></p></div>
-      <p class="daybar__more small"><a href="./pages/prayer-timings.html">Prayer times for the whole month</a></p>
-    </div>
+    <aside class="today reveal" style="--d:.12s" data-today-card aria-labelledby="today-h">
+      <div class="today__top">
+        <h2 id="today-h">Today at IJA</h2>
+        <span data-today-date></span>
+      </div>
+      <p class="today__hijri" data-today-hijri></p>
+      <svg class="today__sky" data-today-sky viewBox="0 0 400 126" role="img" aria-label="The sun’s path today"></svg>
+      <div class="today__next" data-today-next><p>Prayer times need JavaScript. <a href="./pages/prayer-timings.html">Open the prayer times page</a></p></div>
+      <div data-today-times></div>
+      <div class="today__on">
+        <h3>At the center today</h3>
+        <ul data-today-on></ul>
+      </div>
+    </aside>
   </div>
 </section>
 
 <section class="section" aria-labelledby="week-h">
   <div class="wrap">
-    <div class="rulehead">
+    <div class="section-head section-head--split reveal">
       <div>
         <h2 id="week-h">This week at the center</h2>
         <p>Everyone is welcome at every program. On Thursdays we share niaz together.</p>
       </div>
       <a class="btn btn--ghost" href="./pages/events.html">Full calendar</a>
     </div>
-    <div class="week" id="week">
+    <div class="week reveal" id="week" tabindex="0" role="group" aria-label="The next seven days">
       <p class="muted">Tuesdays: Dua-e-Tawassul, 7:30 PM. Thursdays: Dua-e-Kumail and lectures, 7:30 PM. Fridays: Jumma Prayers, Khutba 12:20 PM. Sundays: IJEC Sunday School, 9:45 AM.</p>
     </div>
   </div>
 </section>
 
-<section class="section" aria-labelledby="upcoming-h" style="padding-top:0">
-  <div class="wrap cols">
-    <div class="cols__head">
-      <h2 id="upcoming-h">Coming up</h2>
-      <p>Majalis, celebrations and special programs. Families sponsor many of them; <a href="./pages/get-involved.html">here is how</a>.</p>
-      <p><a class="btn btn--ghost btn--sm" href="./pages/events.html">All events</a></p>
-    </div>
-    <div class="events" id="home-events">
-      <p>See the <a href="./pages/events.html">events page</a> for upcoming programs.</p>
+<section class="section section--sand" aria-label="About our community">
+  <div class="wrap">
+    <p class="statement" data-statement>Since 1991, families from Miami-Dade, Broward and across South Florida have gathered here every week <em>to pray,</em> <em>to remember</em> the Ahlulbayt (A.S.) and <em>to share a meal.</em></p>
+    <div class="stats reveal">
+      <p class="stat"><b data-count="35">35</b><span>years serving South Florida</span></p>
+      <p class="stat"><b data-count="34">34</b><span>years with our Resident Aalim</span></p>
+      <p class="stat"><b data-count="4">4</b><span>gatherings every week, open to all</span></p>
     </div>
   </div>
 </section>
 
-<section class="section section--sand" aria-labelledby="routes-h">
-  <div class="wrap cols">
-    <div class="cols__head">
-      <h2 id="routes-h">What brings you here today?</h2>
-      <p>The Islamic Jaffaria Association of Miami was established in 1991. Thirty-five years on, families from Miami-Dade, Broward and across South Florida gather here every week to pray, to remember the Ahlulbayt (A.S.) and to share a meal.</p>
-      <p><a href="./pages/our-community.html">More about our community</a></p>
-      <img class="welcome-mark" src="./assets/35-years-of-ija.png" alt="35 years of IJA: celebrating 35 years of faith, community and togetherness" width="557" height="344" loading="lazy">
+<section class="section" aria-labelledby="upcoming-h">
+  <div class="wrap">
+    <div class="section-head section-head--split reveal">
+      <div>
+        <h2 id="upcoming-h">Coming up</h2>
+        <p>Majalis, celebrations and special programs. Families sponsor many of them; <a href="./pages/get-involved.html">here is how</a>.</p>
+      </div>
+      <a class="btn btn--ghost" href="./pages/events.html">All events</a>
     </div>
-    <div class="routes">
-      <a class="route" href="./pages/visit.html">
-        <span class="route__q">I’m new, or visiting</span>
-        <span class="route__a">When to arrive, what to wear, and who will meet you at the door.</span>
-        <span class="route__go">Plan your visit</span>
+    <div class="events events--grid reveal" id="home-events">
+      <div class="card"><p>See the <a href="./pages/events.html">events page</a> for upcoming programs.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--sand" aria-labelledby="paths-h">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <h2 id="paths-h">What brings you here today?</h2>
+    </div>
+    <div class="paths">
+      <a class="path reveal" href="./pages/visit.html">
+        <span class="path__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.500a7 7 0 0 1 14 0C19 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg></span>
+        <h3>I’m new, or visiting</h3>
+        <p>When to arrive, what to wear, and who will meet you at the door.</p>
+        <span class="path__go">Plan your visit <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
       </a>
-      <a class="route route--urgent" href="./pages/cemetery.html">
-        <span class="route__q">We have lost someone</span>
-        <span class="route__a">Ghusl, Kafan, Salat al-Mayyit and burial. Someone answers at any hour.</span>
-        <span class="route__go">Funeral help</span>
+      <a class="path path--urgent reveal" style="--d:.06s" href="./pages/cemetery.html">
+        <span class="path__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></span>
+        <h3>We have lost someone</h3>
+        <p>Ghusl, Kafan, Salat al-Mayyit and burial. Someone answers at any hour.</p>
+        <span class="path__go">Funeral and burial help <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
       </a>
-      <a class="route" href="./pages/resident-alim.html#ask">
-        <span class="route__q">I have a religious question</span>
-        <span class="route__a">Ask Maulana Jaffer Banglori, in confidence.</span>
-        <span class="route__go">Ask the Aalim</span>
+      <a class="path reveal" style="--d:.12s" href="./pages/resident-alim.html#ask">
+        <span class="path__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.600 7.100L4 20l1-4.600A8 8 0 1 1 21 12z"/></svg></span>
+        <h3>I have a religious question</h3>
+        <p>Ask Maulana Jaffer Banglori, in confidence, by phone, in person or in writing.</p>
+        <span class="path__go">Ask the Aalim <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
       </a>
-      <a class="route" href="./ijec/index.html">
-        <span class="route__q">I want my children to learn</span>
-        <span class="route__a">Qur’an, Fiqh, Akhlaq and Islamic history, Sundays from 9:45 AM.</span>
-        <span class="route__go">Sunday school</span>
+      <a class="path reveal" href="./ijec/index.html">
+        <span class="path__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l9-4 9 4-9 4-9-4z"/><path d="M7 11v4.500c0 1 2.200 2.500 5 2.500s5-1.500 5-2.500V11"/><path d="M21 9v5"/></svg></span>
+        <h3>I want my children to learn</h3>
+        <p>Qur’an, Fiqh, Akhlaq and Islamic history at IJEC, Sundays from 9:45 AM.</p>
+        <span class="path__go">IJEC Sunday School <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
       </a>
-      <a class="route" href="./pages/duas.html">
-        <span class="route__q">I’m looking for a dua or ziyarat</span>
-        <span class="route__a">Dua Kumayl, Dua Tawassul, Ziyarat Ashura and more, in Arabic and English.</span>
-        <span class="route__go">Duas &amp; Ziyarat</span>
+      <a class="path reveal" style="--d:.06s" href="./pages/duas.html">
+        <span class="path__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.500C10.500 5 8 4.500 4 4.500v13c4 0 6.500.5 8 2 1.500-1.500 4-2 8-2v-13c-4 0-6.500.5-8 2z"/><path d="M12 6.500v13"/></svg></span>
+        <h3>I’m looking for a dua or ziyarat</h3>
+        <p>Dua Kumayl, Dua Tawassul, Ziyarat Ashura and more, in Arabic and English.</p>
+        <span class="path__go">Duas and Ziyarat <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
       </a>
-      <a class="route" href="./pages/get-involved.html">
-        <span class="route__q">I’d like to help</span>
-        <span class="route__a">Sponsor a Thursday niaz or a majlis, or tell us how you would like to serve.</span>
-        <span class="route__go">Get involved</span>
+      <a class="path reveal" style="--d:.12s" href="./pages/get-involved.html">
+        <span class="path__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.400-7-10a4 4 0 0 1 7-2.600A4 4 0 0 1 19 10c0 5.600-7 10-7 10z"/></svg></span>
+        <h3>I’d like to help</h3>
+        <p>Sponsor a Thursday niaz or a majlis, or tell us how you would like to serve.</p>
+        <span class="path__go">Get involved <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
       </a>
     </div>
   </div>
@@ -246,25 +218,14 @@
 
 <section class="section" aria-labelledby="aalim-h">
   <div class="wrap feature">
-    <div class="feature__art">
-      <svg class="portal" viewBox="0 0 440 580" role="img" aria-label="Maulana Jaffer Banglori" data-portal-label>
-  <defs>
-    <pattern id="ph0-tile" width="80" height="80" patternUnits="userSpaceOnUse"><rect width="80" height="80" fill="#0B4A3C"/><polygon points="20.00,0.00 25.86,5.86 34.14,5.86 34.14,14.14 40.00,20.00 34.14,25.86 34.14,34.14 25.86,34.14 20.00,40.00 14.14,34.14 5.86,34.14 5.86,25.86 0.00,20.00 5.86,14.14 5.86,5.86 14.14,5.86" fill="#1F8C80" stroke="#F6ECD3" stroke-width="2"/><polygon points="20.00,11.60 22.46,14.06 25.94,14.06 25.94,17.54 28.40,20.00 25.94,22.46 25.94,25.94 22.46,25.94 20.00,28.40 17.54,25.94 14.06,25.94 14.06,22.46 11.60,20.00 14.06,17.54 14.06,14.06 17.54,14.06" fill="#FBF6EA"/><polygon points="60.00,0.00 65.86,5.86 74.14,5.86 74.14,14.14 80.00,20.00 74.14,25.86 74.14,34.14 65.86,34.14 60.00,40.00 54.14,34.14 45.86,34.14 45.86,25.86 40.00,20.00 45.86,14.14 45.86,5.86 54.14,5.86" fill="#D9A441" stroke="#F6ECD3" stroke-width="2"/><polygon points="60.00,11.60 62.46,14.06 65.94,14.06 65.94,17.54 68.40,20.00 65.94,22.46 65.94,25.94 62.46,25.94 60.00,28.40 57.54,25.94 54.06,25.94 54.06,22.46 51.60,20.00 54.06,17.54 54.06,14.06 57.54,14.06" fill="#FBF6EA"/><polygon points="20.00,40.00 25.86,45.86 34.14,45.86 34.14,54.14 40.00,60.00 34.14,65.86 34.14,74.14 25.86,74.14 20.00,80.00 14.14,74.14 5.86,74.14 5.86,65.86 0.00,60.00 5.86,54.14 5.86,45.86 14.14,45.86" fill="#D9A441" stroke="#F6ECD3" stroke-width="2"/><polygon points="20.00,51.60 22.46,54.06 25.94,54.06 25.94,57.54 28.40,60.00 25.94,62.46 25.94,65.94 22.46,65.94 20.00,68.40 17.54,65.94 14.06,65.94 14.06,62.46 11.60,60.00 14.06,57.54 14.06,54.06 17.54,54.06" fill="#FBF6EA"/><polygon points="60.00,40.00 65.86,45.86 74.14,45.86 74.14,54.14 80.00,60.00 74.14,65.86 74.14,74.14 65.86,74.14 60.00,80.00 54.14,74.14 45.86,74.14 45.86,65.86 40.00,60.00 45.86,54.14 45.86,45.86 54.14,45.86" fill="#1F8C80" stroke="#F6ECD3" stroke-width="2"/><polygon points="60.00,51.60 62.46,54.06 65.94,54.06 65.94,57.54 68.40,60.00 65.94,62.46 65.94,65.94 62.46,65.94 60.00,68.40 57.54,65.94 54.06,65.94 54.06,62.46 51.60,60.00 54.06,57.54 54.06,54.06 57.54,54.06" fill="#FBF6EA"/><rect x="-2.8000000000000003" y="-2.8000000000000003" width="5.6000000000000005" height="5.6000000000000005" transform="rotate(45 0 0)" fill="#F6ECD3"/><rect x="37.2" y="-2.8000000000000003" width="5.6000000000000005" height="5.6000000000000005" transform="rotate(45 40 0)" fill="#F6ECD3"/><rect x="-2.8000000000000003" y="37.2" width="5.6000000000000005" height="5.6000000000000005" transform="rotate(45 0 40)" fill="#F6ECD3"/><rect x="37.2" y="37.2" width="5.6000000000000005" height="5.6000000000000005" transform="rotate(45 40 40)" fill="#F6ECD3"/><rect x="77.2" y="-2.8000000000000003" width="5.6000000000000005" height="5.6000000000000005" transform="rotate(45 80 0)" fill="#F6ECD3"/><rect x="-2.8000000000000003" y="77.2" width="5.6000000000000005" height="5.6000000000000005" transform="rotate(45 0 80)" fill="#F6ECD3"/><rect x="77.2" y="37.2" width="5.6000000000000005" height="5.6000000000000005" transform="rotate(45 80 40)" fill="#F6ECD3"/><rect x="37.2" y="77.2" width="5.6000000000000005" height="5.6000000000000005" transform="rotate(45 40 80)" fill="#F6ECD3"/><rect x="77.2" y="77.2" width="5.6000000000000005" height="5.6000000000000005" transform="rotate(45 80 80)" fill="#F6ECD3"/></pattern>
-    <clipPath id="ph0-clip"><path d="M70,580 L70,270 C70,185 135,135 220,62 C305,135 370,185 370,270 L370,580 Z"/></clipPath>
-  </defs>
-  <rect width="440" height="580" rx="6" fill="#072E26"/>
-  <rect x="12" y="12" width="416" height="568" fill="url(#ph0-tile)"/>
-  <rect x="12" y="12" width="416" height="568" fill="none" stroke="#D9A441" stroke-width="2"/>
-  <path d="M70,580 L70,270 C70,185 135,135 220,62 C305,135 370,185 370,270 L370,580 Z" fill="none" stroke="#072E26" stroke-width="30"/>
-  <path d="M70,580 L70,270 C70,185 135,135 220,62 C305,135 370,185 370,270 L370,580 Z" fill="none" stroke="#F6ECD3" stroke-width="20"/>
-  <path d="M70,580 L70,270 C70,185 135,135 220,62 C305,135 370,185 370,270 L370,580 Z" fill="none" stroke="#D9A441" stroke-width="2.5"/>
-  <g clip-path="url(#ph0-clip)"><image href="./assets/scholars/maulana-jaffer-banglori.jpg" x="60" y="50" width="320" height="540" preserveAspectRatio="xMidYMid slice"/></g>
-</svg>
+    <div class="feature__media reveal">
+      <img src="./assets/scholars/maulana-jaffer-banglori.jpg" alt="Maulana Jaffer Banglori" width="400" height="500" loading="lazy">
+      <p class="feature__cap"><b>Hujjatul Islam Maulana Jaffer Banglori</b><span>Resident Aalim of IJA Miami for 34 years</span></p>
     </div>
-    <div class="stack">
+    <div class="stack reveal" style="--d:.1s">
       <p class="kicker">Our Resident Aalim</p>
-      <h2 id="aalim-h">Ask Maulana anything, in confidence</h2>
-      <p class="lede">Hujjatul Islam Maulana Jaffer Banglori has served this community for 34 years. Bring him your questions about fiqh, marriage, family, grief or becoming Muslim. He answers in English, Urdu, Arabic and Persian, and what you share stays with him.</p>
+      <h2 id="aalim-h">Ask Maulana anything, <em>in confidence.</em></h2>
+      <p class="lede">Bring him your questions about fiqh, marriage, family, grief or becoming Muslim. He answers in English, Urdu, Arabic and Persian, and what you share stays with him.</p>
       <dl class="inline-facts">
         <div><dt>Weekdays</dt><dd>9:00 AM to 5:00 PM</dd></div>
         <div><dt>Weekends</dt><dd>By appointment</dd></div>
@@ -280,14 +241,15 @@
 
 <section class="section section--tight" id="give" aria-labelledby="give-h" style="padding-top:0">
   <div class="wrap">
-    <div class="card card--gold">
+    <div class="panel-night reveal">
       <div class="split split--even">
         <div class="stack">
-          <h2 id="give-h">Help us reach $100,000</h2>
+          <p class="kicker" style="color:var(--mint)">Support the center</p>
+          <h2 id="give-h">Help us reach our goal.</h2>
           <p>This center runs entirely on what its community gives. We are raising $100,000 to keep the doors open, the lights on and the programs running. If you can, give $20 a month. Every amount, monthly or one time, moves the line.</p>
           <div class="btn-row">
-            <a class="btn btn--primary" data-stripe="monthly20" href="https://buy.stripe.com/dRmfZa4L74IGbdI7tydjO03" target="_blank" rel="noopener">Give $20 a month<span class="sr-only"> (opens Stripe in a new tab)</span></a>
-            <a class="btn btn--ghost" data-stripe="custom" href="https://donate.stripe.com/28EaEQgtP6QOgy23didjO0a" target="_blank" rel="noopener">Give another amount<span class="sr-only"> (opens Stripe in a new tab)</span></a>
+            <a class="btn btn--light" data-stripe="monthly20" href="https://buy.stripe.com/dRmfZa4L74IGbdI7tydjO03" target="_blank" rel="noopener">Give $20 a month<span class="sr-only"> (opens Stripe in a new tab)</span></a>
+            <a class="btn btn--glass" data-stripe="custom" href="https://donate.stripe.com/28EaEQgtP6QOgy23didjO0a" target="_blank" rel="noopener">Give another amount<span class="sr-only"> (opens Stripe in a new tab)</span></a>
           </div>
           <p class="small"><a href="./pages/give.html">Membership dues and other ways to give</a></p>
         </div>
@@ -301,44 +263,48 @@
 </section>
 
 <section class="section section--sand" aria-labelledby="signup-h">
-  <div class="wrap cols">
-    <div class="cols__head">
-      <h2 id="signup-h">Hear it first</h2>
-      <p>Join the IJA Message Center for moon-sighting announcements, majlis schedules, Jumma notices and urgent community news by email.</p>
+  <div class="wrap split split--even">
+    <div class="stack reveal">
+      <h2 id="signup-h">Hear it first.</h2>
+      <p class="lede">Join the IJA Message Center for moon-sighting announcements, majlis schedules, Jumma notices and urgent community news by email.</p>
+      <ul class="checks">
+        <li>We ask for your name and email, nothing else.</li>
+        <li>Pressing the button opens Mailchimp in a new tab, where you confirm your address.</li>
+        <li>Every email has an unsubscribe link.</li>
+      </ul>
     </div>
-    <div class="stack">
+    <div class="card reveal" style="--d:.1s">
       <form class="form" id="signup-form" action="https://ijamiami.us8.list-manage.com/subscribe/post?u=fd795e73208ef97f753777eec&amp;id=4199b2ba1c" method="post" target="_blank">
         <div class="form__row">
           <div class="field"><label for="su-first">First name</label><input id="su-first" name="FNAME" type="text" autocomplete="given-name" required></div>
           <div class="field"><label for="su-last">Last name</label><input id="su-last" name="LNAME" type="text" autocomplete="family-name" required></div>
         </div>
         <div class="field"><label for="su-email">Email address</label><input id="su-email" name="EMAIL" type="email" autocomplete="email" required></div>
-        <div><button class="btn btn--primary" type="submit">Join the Message Center</button></div>
+        <button class="btn btn--primary" type="submit">Join the Message Center</button>
       </form>
-      <div class="form__status" id="signup-status" role="status"></div>
-      <ul class="checks small">
-        <li>We ask for your name and email, nothing else.</li>
-        <li>Pressing the button opens Mailchimp in a new tab, where you confirm your address.</li>
-        <li>Every email has an unsubscribe link.</li>
-      </ul>
+      <div class="form__status" id="signup-status" role="status" style="margin-top:1rem"></div>
     </div>
   </div>
 </section>
 
   </main>
 
-  <div class="tileband" aria-hidden="true"></div>
   <footer class="foot">
     <div class="wrap">
       <div class="foot__urgent">
-        <p><strong>Urgent funeral or burial help, any hour:</strong> President Syed Jamil H. Rizvi <a href="tel:+13056071768">(305) 607-1768</a> · Br. Mohammed Iqbal <a href="tel:+17865542694">(786) 554-2694</a></p>
+        <p><strong>Urgent funeral or burial help, at any hour</strong></p>
+        <p>President Syed Jamil H. Rizvi <a href="tel:+13056071768">(305) 607-1768</a><span aria-hidden="true"> · </span>Br. Mohammed Iqbal <a href="tel:+17865542694">(786) 554-2694</a></p>
       </div>
       <div class="foot__grid">
         <div class="foot__about">
-          <p class="foot__name">Islamic Jaffaria Association of Miami, Inc.</p>
-          <p>A Shia Ithna-Ashari community serving South Florida since 1991.</p>
-          <p><a href="https://www.google.com/maps/search/?api=1&query=10554+NW+132nd+St,+Hialeah+Gardens,+FL+33018" target="_blank" rel="noopener">10554 NW 132nd St, Hialeah Gardens, FL 33018</a><br><a href="tel:+13055576835">(305) 557-6835</a> · <a href="mailto:events@ijamiami.org">events@ijamiami.org</a></p>
-          <p><a href="https://www.youtube.com/@IJAMiami" target="_blank" rel="noopener">YouTube</a> · <a href="https://www.instagram.com/ijamiami/" target="_blank" rel="noopener">Instagram</a></p>
+          <a class="foot__brand" href="./index.html">
+            <img class="brand__logo brand__logo--light" src="./assets/logo.png" alt="" width="151" height="240">
+            <img class="brand__logo brand__logo--dark" src="./assets/logo-dark.png" alt="" width="151" height="240">
+            <span>IJA Miami</span>
+          </a>
+          <p>Islamic Jaffaria Association of Miami, Inc.<br>A Shia Ithna-Ashari community serving South Florida since 1991.</p>
+          <p><a href="https://www.google.com/maps/search/?api=1&query=10554+NW+132nd+St,+Hialeah+Gardens,+FL+33018" target="_blank" rel="noopener">10554 NW 132nd St, Hialeah Gardens, FL 33018</a><br><a href="tel:+13055576835">(305) 557-6835</a><span aria-hidden="true"> · </span><a href="mailto:events@ijamiami.org">events@ijamiami.org</a></p>
+          <p><a href="https://www.youtube.com/@IJAMiami" target="_blank" rel="noopener">YouTube</a><span aria-hidden="true"> · </span><a href="https://www.instagram.com/ijamiami/" target="_blank" rel="noopener">Instagram</a></p>
         </div>
         <div>
           <h2 class="foot__h">Visit</h2>
@@ -362,7 +328,7 @@
         </div>
       </div>
       <div class="foot__base">
-        <p>&copy; <span data-year>2026</span> Islamic Jaffaria Association of Miami, Inc. · A registered 501(c)(3) non-profit</p>
+        <p>&copy; <span data-year>2026</span> Islamic Jaffaria Association of Miami, Inc. A registered 501(c)(3) non-profit.</p>
         <p lang="ar" dir="rtl" class="foot__ar">لبيك يا حسين</p>
       </div>
     </div>

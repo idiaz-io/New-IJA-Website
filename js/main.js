@@ -1,7 +1,8 @@
 /* ==========================================================================
    IJA Miami — site behaviour
-   Prayer times (Jafari, via PrayTimes.js), navigation, events and calendar,
-   email-draft forms, mailing-list signup, giving thermometer.
+   Prayer times (Jafari, via PrayTimes.js) and the live "Today" widget,
+   navigation, events and calendar, email-draft forms, mailing-list signup,
+   giving progress, and scroll motion.
    All dates and times are worked out in Miami time, wherever the visitor is.
    ========================================================================== */
 (function () {
@@ -11,6 +12,7 @@
   var EV = window.IJA_EVENTS || { WEEKLY: [], DATED_EVENTS: [] };
   var ROOT = (document.querySelector('script[src$="js/main.js"]') || { getAttribute: function () { return './js/main.js'; } })
     .getAttribute('src').replace('js/main.js', '');
+  var REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   var MON = MONTHS.map(function (m) { return m.slice(0, 3); });
@@ -23,9 +25,6 @@
   function esc(s) {
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
-
-  /* The heading typeface has a very ornate ampersand; set it in the body face instead. */
-  function amp(html) { return html.replace(/&amp;/g, '<span class="amp">&amp;</span>'); }
 
   /* ---------- Miami time ---------- */
   function miamiParts(date) {
@@ -90,87 +89,75 @@
     var tom = addDays(today, 1);
     return { key: 'fajr', time: timesFor(tom).fajr, day: tom, tomorrow: true, times: t };
   }
-  function timesHtml(t, nextKey, wide) {
-    return '<dl class="times' + (wide ? ' times--wide' : '') + '">' + SHOWN.map(function (k) {
+  function timesHtml(t, nextKey) {
+    return '<dl class="times">' + SHOWN.map(function (k) {
       var parts = fmt(t[k]).split(' ');
-      return '<div' + (k === nextKey ? ' class="is-next"' : '') + '><dt>' + LABEL[k] + (k === nextKey ? ' <span class="times__tag">next</span>' : '') + '</dt><dd>' + parts[0] + ' <small>' + (parts[1] || '') + '</small></dd></div>';
+      return '<div' + (k === nextKey ? ' class="is-next"' : '') + '><dt>' + LABEL[k] + (k === nextKey ? '<span class="times__tag">Next</span>' : '') + '</dt><dd>' + parts[0] + ' <small>' + (parts[1] || '') + '</small></dd></div>';
     }).join('') + '</dl>';
   }
   function nextSentence(n) {
     return LABEL[n.key] + ' at ' + fmt(n.time) + (n.tomorrow ? ' tomorrow (' + DAY3[n.day.getUTCDay()] + ', ' + MON[n.day.getUTCMonth()] + ' ' + n.day.getUTCDate() + ')' : '');
   }
-
-  /* Minutes from now until the next prayer, in words */
-  function minutesUntil(n) {
-    var now = miamiParts().minutes, at = toMinutes(n.time);
-    return n.tomorrow ? 1440 - now + at : at - now;
-  }
   function untilText(n) {
-    var m = Math.max(0, minutesUntil(n)), h = Math.floor(m / 60), r = m % 60;
+    var now = miamiParts().minutes, at = toMinutes(n.time);
+    var m = Math.max(0, n.tomorrow ? 1440 - now + at : at - now), h = Math.floor(m / 60), r = m % 60;
     if (m < 1) return 'now';
     return ('in ' + (h ? h + ' h ' : '') + (r || !h ? r + ' min' : '')).trim();
   }
 
-  /* The hero portal shows the sky over Miami as it is right now: the sun rides
-     its arc from sunrise to sunset, the crescent takes over at night, and the
-     colours follow dawn, day, dusk and night. */
-  var SKIES = {
-    day:   ['#8FD0CC', '#F7E9C4', '#F7E9C4'],
-    dawn:  ['#2B3566', '#E79A86', '#F8D9A6'],
-    dusk:  ['#3B2C63', '#E8875A', '#F6C56B'],
-    night: ['#081226', '#142B4D', '#1D3A5C']
-  };
-  function skyState(t, now) {
-    var fajr = toMinutes(t.fajr), rise = toMinutes(t.sunrise), set = toMinutes(t.sunset), maghrib = toMinutes(t.maghrib);
-    var nightLen = 1440 - set + rise;
-    if (now < fajr) return { phase: 'night', frac: (now + 1440 - set) / nightLen };
-    if (now < rise) return { phase: 'dawn', frac: 0 };
-    if (now < set - 25) return { phase: 'day', frac: (now - rise) / (set - rise) };
-    if (now < maghrib + 20) return { phase: 'dusk', frac: Math.min(1, (now - rise) / (set - rise)) };
-    return { phase: 'night', frac: (now - set) / nightLen };
+  /* The sun's path through the day. The curve rises above the horizon line
+     between sunrise and sunset and dips below it at night; the dot is "now". */
+  function skyY(m, rise, set) {
+    if (m >= rise && m <= set) return 84 - 50 * Math.sin(Math.PI * (m - rise) / (set - rise));
+    var nightLen = 1440 - set + rise, u = (m > set ? m - set : m + 1440 - set) / nightLen;
+    return 84 + 22 * Math.sin(Math.PI * u);
   }
-  function renderPortal(n) {
-    var svg = $('.hero .portal');
-    if (!svg) return;
-    var st = skyState(n.times, miamiParts().minutes), sky = SKIES[st.phase], night = st.phase === 'night';
-    $$('[data-sky]', svg).forEach(function (stop, i) { stop.setAttribute('stop-color', sky[i]); });
-    $('[data-stars]', svg).setAttribute('opacity', night ? 1 : (st.phase === 'day' ? 0 : 0.45));
-    var a = Math.PI * (1 - Math.max(0, Math.min(1, st.frac)));
-    $('[data-orb]', svg).setAttribute('transform', 'translate(' + (220 + 128 * Math.cos(a)).toFixed(1) + ',' + (430 - 210 * Math.sin(a)).toFixed(1) + ')');
-    $('[data-sun]', svg).setAttribute('opacity', night ? 0 : 1);
-    $('[data-moon]', svg).setAttribute('opacity', night ? 1 : 0);
-    $('[data-glow]', svg).setAttribute('opacity', night ? 0.35 : 1);
-    $('[data-arc]', svg).setAttribute('stroke', st.phase === 'day' ? '#0B4A3C' : '#FDF6DC');
-    $('[data-land]', svg).setAttribute('fill', night ? '#061A16' : (st.phase === 'day' ? '#0B4A3C' : '#082C25'));
-    $('[data-portal-next]', svg).textContent = LABEL[n.key] + ' ' + fmt(n.time);
-    $('[data-portal-in]', svg).textContent = untilText(n) + (n.tomorrow ? ' · tomorrow' : '');
-    var words = { day: 'daytime', dawn: 'dawn', dusk: 'sunset', night: 'night' }[st.phase];
-    svg.setAttribute('aria-label', 'The sky over IJA Miami, ' + words + '. Next prayer: ' + nextSentence(n) + ', ' + untilText(n) + '.');
+  function skyPath(from, to, rise, set) {
+    var d = '';
+    for (var m = from; m <= to; m += 6) d += (d ? ' L' : 'M') + (m / 1440 * 400).toFixed(1) + ',' + skyY(m, rise, set).toFixed(1);
+    return d + ' L' + (to / 1440 * 400).toFixed(1) + ',' + skyY(to, rise, set).toFixed(1);
+  }
+  function renderSky(svg, t, now) {
+    var rise = toMinutes(t.sunrise), set = toMinutes(t.sunset), day = now >= rise && now <= set;
+    var xr = rise / 1440 * 400, xs = set / 1440 * 400, x = now / 1440 * 400, y = skyY(now, rise, set);
+    svg.innerHTML =
+      '<defs><linearGradient id="sky-day" gradientUnits="userSpaceOnUse" x1="' + xr.toFixed(1) + '" x2="' + xs.toFixed(1) + '" y1="0" y2="0">' +
+      '<stop offset="0" stop-color="#9FE1CB" stop-opacity=".15"/><stop offset=".5" stop-color="#E9CB8B"/><stop offset="1" stop-color="#9FE1CB" stop-opacity=".15"/></linearGradient>' +
+      '<radialGradient id="sky-glow"><stop offset="0" stop-color="' + (day ? '#FFE7A8' : '#DCEBFF') + '" stop-opacity="' + (day ? '.9' : '.55') + '"/><stop offset="1" stop-color="#FFE7A8" stop-opacity="0"/></radialGradient></defs>' +
+      '<path d="' + skyPath(0, rise, rise, set) + '" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1.5" stroke-dasharray="2 6" stroke-linecap="round"/>' +
+      '<path d="' + skyPath(set, 1440, rise, set) + '" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1.5" stroke-dasharray="2 6" stroke-linecap="round"/>' +
+      '<path d="' + skyPath(rise, set, rise, set) + '" fill="none" stroke="url(#sky-day)" stroke-width="2.5" stroke-linecap="round"/>' +
+      '<line x1="0" y1="84" x2="400" y2="84" stroke="rgba(255,255,255,.16)"/>' +
+      '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="22" fill="url(#sky-glow)"/>' +
+      '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (day ? 6.5 : 5) + '" fill="' + (day ? '#FFE7A8' : '#EAF2FF') + '"/>' +
+      '<text x="' + Math.max(44, xr).toFixed(1) + '" y="121" text-anchor="middle" font-size="11.5" fill="rgba(255,255,255,.62)">Sunrise ' + fmt(t.sunrise).replace(' AM', '') + '</text>' +
+      '<text x="' + Math.min(356, xs).toFixed(1) + '" y="121" text-anchor="middle" font-size="11.5" fill="rgba(255,255,255,.62)">Sunset ' + fmt(t.sunset).replace(' PM', '') + '</text>';
+    svg.setAttribute('aria-label', 'The sun’s path today, ' + (day ? 'daytime' : 'night') + '. Sunrise ' + fmt(t.sunrise) + ', sunset ' + fmt(t.sunset) + '.');
   }
 
   function renderPrayerBits() {
     var n = nextPrayer();
     if (!n) return;
-    var today = dayFromIso(miamiParts().iso);
+    var nowParts = miamiParts(), today = dayFromIso(nowParts.iso);
 
     $$('[data-next-prayer-short]').forEach(function (el) { el.textContent = LABEL[n.key] + ' ' + fmt(n.time) + (n.tomorrow ? ' tomorrow' : ''); });
 
     var card = $('[data-today-card]');
     if (card) {
-      $('[data-today-date]', card).textContent = longDate(today);
+      var parts = fmt(n.time).split(' ');
+      $('[data-today-date]', card).textContent = DAYS[today.getUTCDay()] + ', ' + MONTHS[today.getUTCMonth()] + ' ' + today.getUTCDate();
       $('[data-today-hijri]', card).textContent = hijri(today);
-      $('[data-today-next]', card).textContent = 'Next prayer: ' + nextSentence(n) + ', ' + untilText(n) + '.';
-      $('[data-today-times]', card).innerHTML = timesHtml(n.times, n.tomorrow ? null : n.key, false);
+      renderSky($('[data-today-sky]', card), n.times, nowParts.minutes);
+      $('[data-today-next]', card).innerHTML = '<div><small>Next prayer' + (n.tomorrow ? ' · tomorrow' : '') + '</small><strong>' + LABEL[n.key] + ' ' + parts[0] + '<span>' + parts[1] + '</span></strong></div><em>' + esc(untilText(n)) + '</em>';
+      $('[data-today-times]', card).innerHTML = timesHtml(n.times, n.tomorrow ? null : n.key);
       var list = itemsOn(today);
       $('[data-today-on]', card).innerHTML = list.length
         ? list.map(function (it) { return '<li><strong>' + esc(it.title) + '</strong> <span>' + esc(it.time) + '</span></li>'; }).join('')
-        : '<li><span>No program is scheduled at the center today. Daily prayers continue as usual.</span></li>';
+        : '<li><span>No program is scheduled today. Daily prayers continue as usual.</span></li>';
     }
 
-    renderPortal(n);
-
     var banner = $('#next-prayer');
-    if (banner) banner.innerHTML = 'Next prayer: <strong>' + esc(nextSentence(n)) + '</strong>';
+    if (banner) banner.innerHTML = 'Next prayer: <strong>' + esc(nextSentence(n)) + '</strong>, ' + esc(untilText(n)) + '.';
   }
 
   /* Prayer timings page: selected day + month table */
@@ -179,18 +166,16 @@
     if (!body) return;
     var now = miamiParts();
     var todayIso = now.iso;
-    var selected = todayIso;
     var view = { y: now.year, m: now.month };
     var strip = $('#weekstrip'), dayTitle = $('#day-title'), dayTimes = $('#day-times'), title = $('#month-title');
 
     function showDay(isoStr, announce) {
-      selected = isoStr;
       var day = dayFromIso(isoStr);
       var n = nextPrayer();
       var isToday = isoStr === todayIso;
-      dayTitle.textContent = (isToday ? 'Today · ' : '') + longDate(day);
+      dayTitle.textContent = (isToday ? 'Today, ' : '') + longDate(day);
       $('#day-hijri').textContent = hijri(day);
-      dayTimes.innerHTML = timesHtml(timesFor(day), isToday && n && !n.tomorrow ? n.key : null, true);
+      dayTimes.innerHTML = timesHtml(timesFor(day), isToday && n && !n.tomorrow ? n.key : null);
       $$('button', strip).forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.iso === isoStr)); });
       if (announce) $('#day-live').textContent = 'Showing prayer times for ' + longDate(day);
     }
@@ -261,7 +246,7 @@
   }
 
   function eventMeta(ev) {
-    var d = dayFromIso(ev.date), parts = [DAYS[d.getUTCDay()]];
+    var parts = [];
     if (ev.timeLabel) parts.push(ev.timeLabel);
     if (ev.hijriLabel) parts.push(ev.hijriLabel);
     if (ev.sponsor === 'Available') parts.push('Sponsorship open');
@@ -269,28 +254,26 @@
     return parts.join(' · ');
   }
   function eventHtml(ev, opts) {
-    var d = dayFromIso(ev.date), todayIso = miamiParts().iso, actions = '';
+    var d = dayFromIso(ev.date), todayIso = miamiParts().iso, actions = '', range = !!ev.displayDay;
     if (!opts.past) {
       if (ev.flyer) {
-        actions += '<button type="button" class="event__flyer" data-flyer="' + esc(ev.id) + '"><img src="' + esc(ROOT + ev.flyer.src) + '" alt="" width="104" height="128" loading="lazy"><span>View flyer</span></button>';
+        actions += '<button type="button" class="event__flyer" data-flyer="' + esc(ev.id) + '"><img src="' + esc(ROOT + ev.flyer.src) + '" alt="" width="34" height="34" loading="lazy">View flyer</button>';
       }
       if (ev.links && registrationOpen(ev, todayIso)) {
         ev.links.forEach(function (l) {
           actions += '<a class="btn btn--primary btn--sm" href="' + esc(l.href) + '" target="_blank" rel="noopener">' + esc(l.label) + '<span class="sr-only"> (opens in a new tab)</span></a>';
         });
       }
-      if (opts.exports) actions += '<button type="button" class="btn btn--ghost btn--sm" data-ics="' + esc(ev.id) + '">Add to calendar</button>';
+      if (!(opts.compact && ev.flyer)) actions += '<button type="button" class="btn btn--ghost btn--sm" data-ics="' + esc(ev.id) + '">Add to calendar</button>';
     }
     var note = '';
     if (ev.registrationDeadline) {
-      note = registrationOpen(ev, todayIso)
-        ? '<p class="small"><strong>' + esc(ev.metaBadge || '') + '</strong></p>'
-        : '<p class="small"><strong>' + esc(ev.closedBadge || 'Registration closed') + '</strong></p>';
+      note = '<p class="small"><strong>' + esc(registrationOpen(ev, todayIso) ? (ev.metaBadge || '') : (ev.closedBadge || 'Registration closed')) + '</strong></p>';
     }
-    return '<article class="event' + (opts.past ? ' event--past' : '') + (opts.compact ? ' event--compact' : '') + '">' +
-      '<div class="event__date"><b>' + esc(ev.displayDay || d.getUTCDate()) + '</b><span>' + MON[d.getUTCMonth()] + ' ' + d.getUTCFullYear() + '</span></div>' +
+    return '<article class="event' + (opts.past ? ' event--past' : '') + '">' +
+      '<div class="event__date' + (range ? ' event__date--range' : '') + '"><span>' + MON[d.getUTCMonth()] + (opts.past ? ' ' + d.getUTCFullYear() : '') + '</span><b>' + esc(ev.displayDay || d.getUTCDate()) + '</b>' + (range ? '' : '<span>' + DAY3[d.getUTCDay()] + '</span>') + '</div>' +
       '<div class="event__body"><p class="event__meta">' + (opts.next ? '<span class="event__tag">Next gathering</span>' : '') + esc(eventMeta(ev)) + '</p>' +
-      '<h3>' + amp(esc(ev.title)) + '</h3><p>' + esc(ev.summary || ev.desc) + '</p>' + note +
+      '<h3>' + esc(ev.title) + '</h3><p class="event__sum">' + esc(ev.summary || ev.desc) + '</p>' + note +
       (ev.extraLine && !opts.compact ? '<p class="small">' + esc(ev.extraLine) + '</p>' : '') + '</div>' +
       (actions ? '<div class="event__actions">' + actions + '</div>' : '') + '</article>';
   }
@@ -323,7 +306,7 @@
   function openDialog(title, bodyHtml) {
     var dlg = $('#site-dialog');
     if (!dlg || !dlg.showModal) return false;
-    $('#site-dialog-title').innerHTML = amp(esc(title));
+    $('#site-dialog-title').textContent = title;
     $('#site-dialog-body').innerHTML = bodyHtml;
     dlg.showModal();
     $('#site-dialog-title').focus();
@@ -364,7 +347,6 @@
 
     var home = $('#home-events');
     if (home) {
-      /* The next few gatherings, weekly programs included only via their dated entries */
       var pick = up.slice(0, 3);
       home.innerHTML = pick.length
         ? pick.map(function (e, i) { return eventHtml(e, { next: i === 0, compact: true }); }).join('')
@@ -376,10 +358,11 @@
       var start = dayFromIso(todayIso), html = '';
       for (var i = 0; i < 7; i++) {
         var d = addDays(start, i), items = itemsOn(d);
-        html += '<div class="week__day' + (i === 0 ? ' is-today' : '') + '"><div class="week__date"><span>' + (i === 0 ? 'Today' : DAYS[d.getUTCDay()]) + '</span><b>' + d.getUTCDate() + '</b><span>' + MON[d.getUTCMonth()] + '</span></div>' +
+        html += '<div class="day' + (i === 0 ? ' is-today' : '') + '"><div class="day__head"><span>' + DAYS[d.getUTCDay()] + '</span>' + (i === 0 ? '<em>Today</em>' : '') + '</div>' +
+          '<p class="day__date"><b>' + d.getUTCDate() + '</b>' + MON[d.getUTCMonth()] + '</p>' +
           (items.length
-            ? '<ul class="week__list">' + items.map(function (it) { return '<li' + (it.special ? ' class="is-special"' : '') + '>' + esc(it.title) + ' <span>' + esc(it.time) + '</span></li>'; }).join('') + '</ul>'
-            : '<p class="week__none">Daily prayers</p>') + '</div>';
+            ? '<ul class="day__list">' + items.map(function (it) { return '<li' + (it.special ? ' class="is-special"' : '') + '><b>' + esc(it.title) + '</b><span>' + esc(it.time) + '</span></li>'; }).join('') + '</ul>'
+            : '<p class="day__none">Daily prayers</p>') + '</div>';
       }
       week.innerHTML = html;
     }
@@ -387,7 +370,7 @@
     var list = $('#upcoming-events');
     if (list) {
       list.innerHTML = up.length
-        ? up.map(function (e, i) { return eventHtml(e, { next: i === 0, exports: true }); }).join('')
+        ? up.map(function (e, i) { return eventHtml(e, { next: i === 0 }); }).join('')
         : '<div class="card"><p>No dated programs are announced right now. The weekly gatherings above continue as usual.</p></div>';
     }
     var past = $('#past-events');
@@ -408,7 +391,6 @@
       for (var b = 0; b < first.getUTCDay(); b++) html += '<div class="cal__cell cal__cell--blank"></div>';
       for (var d = 1; d <= days; d++) {
         var day = new Date(Date.UTC(view.y, view.m - 1, d, 12)), isoStr = isoOf(day), items = itemsOn(day);
-        var special = items.filter(function (i) { return i.special; }).length;
         var label = longDate(day) + (isoStr === todayIso ? ', today' : '') + ', ' + (items.length ? items.length + (items.length === 1 ? ' program' : ' programs') : 'no programs');
         html += '<button type="button" class="cal__cell' + (isoStr === todayIso ? ' is-today' : '') + '" data-iso="' + isoStr + '" aria-pressed="' + (isoStr === selected) + '" aria-label="' + esc(label) + '" tabindex="' + (isoStr === (focusIso || selected) ? '0' : '-1') + '">' +
           '<span class="cal__num">' + d + '</span><span class="cal__dots">' +
@@ -454,7 +436,17 @@
 
   /* ---------- Navigation ---------- */
   function initNav() {
-    var buttons = $$('.nav__btn');
+    var head = $('.head'), buttons = $$('.nav__btn'), burger = $('.burger'), drawer = $('#drawer');
+    var over = head && head.classList.contains('head--over');
+
+    /* On the home page the header is clear over the hero and turns solid on scroll */
+    function syncHead() {
+      if (!over) return;
+      var open = burger && burger.getAttribute('aria-expanded') === 'true';
+      head.classList.toggle('is-solid', window.scrollY > 24 || open);
+    }
+    if (over) { window.addEventListener('scroll', syncHead, { passive: true }); syncHead(); }
+
     function closeAll(except) {
       buttons.forEach(function (b) {
         if (b === except) return;
@@ -471,20 +463,18 @@
         menu.hidden = open;
       });
     });
+    function toggleDrawer(open) {
+      burger.setAttribute('aria-expanded', String(open));
+      drawer.hidden = !open;
+      syncHead();
+    }
     document.addEventListener('click', function (e) { if (!e.target.closest('.nav__group')) closeAll(); });
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape') return;
       var open = buttons.filter(function (b) { return b.getAttribute('aria-expanded') === 'true'; })[0];
       if (open) { closeAll(); open.focus(); }
-      var burger = $('.burger');
       if (burger && burger.getAttribute('aria-expanded') === 'true') { toggleDrawer(false); burger.focus(); }
     });
-
-    var burger = $('.burger'), drawer = $('#drawer');
-    function toggleDrawer(open) {
-      burger.setAttribute('aria-expanded', String(open));
-      drawer.hidden = !open;
-    }
     if (burger && drawer) burger.addEventListener('click', function () { toggleDrawer(burger.getAttribute('aria-expanded') !== 'true'); });
   }
 
@@ -499,6 +489,66 @@
       sync();
     });
     sync();
+  }
+
+  /* ---------- Motion ---------- */
+  function initReveal() {
+    var items = $$('.reveal');
+    if (!items.length) return;
+    if (REDUCED || !('IntersectionObserver' in window)) { items.forEach(function (el) { el.classList.add('is-in'); }); return; }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        en.target.classList.add('is-in');
+        io.unobserve(en.target);
+        $$('[data-count]', en.target).forEach(countUp);
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+    items.forEach(function (el) { io.observe(el); });
+  }
+  function countUp(el) {
+    var to = Number(el.dataset.count), start = null, dur = 1100;
+    if (!to || REDUCED) return;
+    function frame(ts) {
+      if (start === null) start = ts;
+      var p = Math.min(1, (ts - start) / dur), eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(to * eased);
+      if (p < 1) requestAnimationFrame(frame);
+    }
+    el.textContent = '0';
+    requestAnimationFrame(frame);
+  }
+  /* The statement lights up word by word as it is read down the page */
+  function initStatement() {
+    var el = $('[data-statement]');
+    if (!el) return;
+    var words = [];
+    Array.prototype.slice.call(el.childNodes).forEach(function (node) {
+      if (node.nodeType === 3) {
+        var frag = document.createDocumentFragment();
+        node.textContent.split(/(\s+)/).forEach(function (tok) {
+          if (!tok) return;
+          if (/^\s+$/.test(tok)) { frag.appendChild(document.createTextNode(' ')); return; }
+          var s = document.createElement('span');
+          s.className = 'w'; s.textContent = tok;
+          frag.appendChild(s); words.push(s);
+        });
+        el.replaceChild(frag, node);
+      } else if (node.nodeType === 1) { node.classList.add('w'); words.push(node); }
+    });
+    if (REDUCED) { words.forEach(function (w) { w.classList.add('is-on'); }); return; }
+    var lit = 0, ticking = false;
+    function update() {
+      ticking = false;
+      var r = el.getBoundingClientRect(), vh = window.innerHeight;
+      var p = (vh * 0.88 - r.top) / (vh * 0.5 + r.height * 0.5);
+      var n = Math.round(Math.max(0, Math.min(1, p)) * words.length);
+      for (; lit < n; lit++) words[lit].classList.add('is-on');
+    }
+    function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    update();
   }
 
   /* ---------- Forms ---------- */
@@ -563,7 +613,7 @@
         var body = get('message') + '\n\n— ' + get('name') + (get('email') ? '\n' + get('email') : '') + (get('phone') ? '\n' + get('phone') : '');
         var href = 'mailto:' + to + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
         status.innerHTML = '<p><strong>Your message is ready, but it has not been sent yet.</strong> This website cannot send email. Open the draft in your email app and press send, or copy the details into your webmail.</p>' +
-          '<div class="btn-row" style="margin-top:.9rem"><a class="btn btn--primary btn--sm" href="' + esc(href) + '">Open in my email app</a>' +
+          '<div class="btn-row" style="margin-top:1rem"><a class="btn btn--primary btn--sm" href="' + esc(href) + '">Open in my email app</a>' +
           '<button type="button" class="btn btn--ghost btn--sm" data-copy="' + esc(to) + '">Copy address</button>' +
           '<button type="button" class="btn btn--ghost btn--sm" data-copy="' + esc('Subject: ' + subject + '\n\n' + body) + '">Copy message</button></div>' +
           '<p class="small" style="margin-top:.75rem">To: ' + esc(to) + '</p>';
@@ -597,10 +647,10 @@
       var goal = c.goal || 100000, raised = Math.max(0, c.raised || 0), pct = Math.min(100, (raised / goal) * 100);
       var top = raised > 0
         ? '<span class="thermo__raised">' + money(raised) + '</span><span>raised of our ' + money(goal) + ' goal</span>'
-        : '<span class="thermo__raised">' + money(goal) + '</span><span>our goal. The campaign has just opened.</span>';
+        : '<span class="thermo__raised">' + money(goal) + '</span><span>Our goal. The campaign has just opened.</span>';
       el.innerHTML = '<div class="thermo__top">' + top + '</div>' +
         '<div class="thermo__bar" role="progressbar" aria-label="Fundraising progress" aria-valuemin="0" aria-valuemax="' + goal + '" aria-valuenow="' + raised + '" aria-valuetext="' + money(raised) + ' of ' + money(goal) + '"><div class="thermo__fill"' + (raised > 0 ? '' : ' data-empty') + ' style="width:' + pct + '%"></div></div>' +
-        '<div class="thermo__marks" aria-hidden="true"><span>$0</span><span>' + money(goal / 4) + '</span><span>' + money(goal / 2) + '</span><span>' + money(goal * 0.75) + '</span><span>' + money(goal) + '</span></div>' +
+        '<div class="thermo__marks" aria-hidden="true"><span>$0</span><span>' + money(goal / 2) + '</span><span>' + money(goal) + '</span></div>' +
         (c.asOf ? '<p class="small">Updated ' + esc(c.asOf) + '</p>' : '');
     });
     $$('[data-stripe]').forEach(function (a) { var url = (CFG.STRIPE || {})[a.dataset.stripe]; if (url) a.href = url; });
@@ -619,10 +669,13 @@
 
   function init() {
     $$('[data-year]').forEach(function (el) { el.textContent = miamiParts().year; });
-    initNav(); initTheme(); initDialog();
-    renderPrayerBits(); initPrayerPage();
-    renderEvents(); initCalendar();
-    initDraftForms(); initSignup(); initGiving(); initAalim();
+    /* Each part starts on its own, so a problem in one can never leave the
+       rest of the page hidden or inert. Rendering comes before the reveal. */
+    [initNav, initTheme, initDialog, renderPrayerBits, initPrayerPage, renderEvents, initCalendar,
+      initDraftForms, initSignup, initGiving, initAalim].forEach(function (start) {
+      try { start(); } catch (err) { if (window.console) console.error(err); }
+    });
+    try { initReveal(); initStatement(); } catch (err) { $$('.reveal').forEach(function (el) { el.classList.add('is-in'); }); }
     setInterval(renderPrayerBits, 60000);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
