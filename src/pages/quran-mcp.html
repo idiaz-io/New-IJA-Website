@@ -129,8 +129,15 @@
       </div>
       <div><button class="btn btn--primary" type="submit">Fetch the verse and tafsir</button></div>
     </form>
-    <pre class="result" id="mcp-result" role="status" aria-live="polite">Ready. The default, 33:33, is Ayat al-Tathir.</pre>
-    <p class="small muted">Landmark verses to try: 5:55 (Ayat al-Wilayah), 2:255 (Ayat al-Kursi), 42:23 (Ayat al-Mawaddah), 24:35 (Ayat al-Nur), 97:1 (Surah al-Qadr).</p>
+    <div class="chips" role="group" aria-label="Landmark verses">
+      <button type="button" class="chip" data-verse="33:33">33:33 · Ayat al-Tathir</button>
+      <button type="button" class="chip" data-verse="5:55">5:55 · Ayat al-Wilayah</button>
+      <button type="button" class="chip" data-verse="2:255">2:255 · Ayat al-Kursi</button>
+      <button type="button" class="chip" data-verse="42:23">42:23 · Ayat al-Mawaddah</button>
+      <button type="button" class="chip" data-verse="24:35">24:35 · Ayat al-Nur</button>
+      <button type="button" class="chip" data-verse="97:1">97:1 · Surah al-Qadr</button>
+    </div>
+    <div class="result" id="mcp-result" role="status" aria-live="polite"><p>Ready. Choose a landmark verse, or enter a surah and ayah.</p></div>
   </div>
 </section>
 

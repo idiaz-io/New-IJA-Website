@@ -483,15 +483,30 @@
     });
   }
 
-  /* Qur'an MCP guide: try one real call to the study server from the browser */
+  /* Qur'an MCP guide: one real call to the study server, shown as a verse card */
   function initMcpTester() {
     var form = $('#mcp-test'), out = $('#mcp-result');
     if (!form || !out) return;
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
+    function say(msg) { out.innerHTML = '<p>' + esc(msg) + '</p>'; }
+    function clip(s, n) { s = String(s || '').replace(/#+\s*/g, '').trim(); return s.length > n ? s.slice(0, n).replace(/\s+\S*$/, '') + ' …' : s; }
+    function tafsir(label, t) {
+      if (!t || !t.content) return '';
+      return '<div class="verse__block"><h4>' + esc(label) + '</h4>' + (t.author ? '<p class="small muted">' + esc(t.author) + '</p>' : '') +
+        '<p dir="auto">' + esc(clip(t.content, 520)) + '</p>' +
+        (t.source_url ? '<p class="small"><a href="' + esc(t.source_url) + '" target="_blank" rel="noopener">Read the full commentary<span class="sr-only"> (new tab)</span></a></p>' : '') + '</div>';
+    }
+    function show(v) {
+      out.innerHTML = '<p class="kicker">Surah ' + esc(v.verse_key || '') + '</p>' +
+        (v.arabic ? '<p class="verse__ar" lang="ar" dir="rtl">' + esc(v.arabic) + '</p>' : '') +
+        (v.english ? '<div class="verse__block"><h4>English</h4><p>' + esc(clip(v.english, 600)) + '</p></div>' : '') +
+        (v.translation_jawadi ? '<div class="verse__block"><h4>Urdu, Allama Jawadi</h4><p lang="ur" dir="rtl">' + esc(v.translation_jawadi) + '</p></div>' : '') +
+        tafsir('Tafseer e Namoona', v.tafseer_e_namoona) + tafsir('Tafseer al-Kauthar', v.tafseer_al_kauthar) +
+        '<p class="small muted">Returned live by the study server. Long commentary is shortened here.</p>';
+    }
+    function run() {
       var surah = Number(form.elements.surah.value), ayah = Number(form.elements.ayah.value);
-      if (!(surah >= 1 && surah <= 114) || !(ayah >= 1)) { out.textContent = 'Enter a surah from 1 to 114 and an ayah number.'; return; }
-      out.textContent = 'Asking the server for ' + surah + ':' + ayah + '. The first request can take about 20 seconds while the server wakes up.';
+      if (!(surah >= 1 && surah <= 114) || !(ayah >= 1)) { say('Enter a surah from 1 to 114 and an ayah number.'); return; }
+      say('Asking the server for ' + surah + ':' + ayah + '. The first request can take about 20 seconds while the server wakes up.');
       fetch(CFG.MCP_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json, text/event-stream' },
@@ -501,10 +516,19 @@
         var json = raw.trim();
         if (json.charAt(0) !== '{') { var m = json.match(/^data:\s*(\{.*\})\s*$/m); json = m ? m[1] : ''; }
         var data = JSON.parse(json), parts = data.result && data.result.content ? data.result.content : [];
-        var textOut = parts.map(function (p) { return p.text || ''; }).join('\n').trim();
-        out.textContent = textOut || (data.error ? 'The server returned an error: ' + data.error.message : 'The server answered, but with no text.');
+        var text = parts.map(function (p) { return p.text || ''; }).join('\n').trim();
+        if (data.error || !text) { say(data.error ? 'The server returned an error: ' + data.error.message : 'The server answered, but with no text.'); return; }
+        try { show(JSON.parse(text)); } catch (e) { say(clip(text, 1200)); }
       }).catch(function () {
-        out.textContent = 'The server could not be reached from this browser. Try again in a moment, or open the server portal.';
+        say('The server could not be reached from this browser. Try again in a moment, or open the server portal.');
+      });
+    }
+    form.addEventListener('submit', function (e) { e.preventDefault(); run(); });
+    $$('[data-verse]').forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        var v = chip.dataset.verse.split(':');
+        form.elements.surah.value = v[0]; form.elements.ayah.value = v[1];
+        run();
       });
     });
   }
