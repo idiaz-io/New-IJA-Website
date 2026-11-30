@@ -679,3 +679,23 @@ code { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-si
 .verse__block p { max-width: none; }
 .verse__block [lang="ur"] { font-size: 1.1875rem; line-height: 2; }
 .embed { display: block; width: 100%; height: min(42rem, 80vh); border: 0; border-radius: var(--r-sm); background: var(--soft); margin-bottom: .9rem; }
+
+/* Calendar on wide screens: the month takes the full width and each day names its programs */
+.cal__tags { display: none; }
+@media (min-width: 1024px) {
+  .cal-layout { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+  .cal__grid { gap: 6px; }
+  .cal__cell { min-height: 6.25rem; padding: .5rem .55rem; gap: .35rem; }
+  .cal__dots { display: none; }
+  .cal__tags { display: grid; gap: 3px; min-width: 0; }
+  .cal__tag, .cal__more { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .8125rem; line-height: 1.35; font-weight: 500; }
+  .cal__tag { padding: .1rem .45rem; border-radius: 6px; background: var(--surface); color: var(--ink); box-shadow: inset 3px 0 0 var(--ink-2); }
+  .cal__tag--weekly { box-shadow: inset 3px 0 0 var(--link); }
+  .cal__tag--wiladat { background: var(--gold-tint); color: var(--gold-ink); box-shadow: inset 3px 0 0 var(--sun); }
+  .cal__tag--shahadat { background: var(--urgent-tint); color: var(--urgent); box-shadow: inset 3px 0 0 var(--urgent); }
+  .cal__more { padding-left: .45rem; color: var(--ink-2); }
+  .cal__cell[aria-pressed="true"] .cal__more { color: inherit; opacity: .85; }
+  .cal__detail { padding: 1.5rem clamp(1rem, 2.5vw, 1.75rem); border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+  .cal__detail ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: 0 2.5rem; }
+  .cal__detail li + li { border-top: 0; }
+}

@@ -424,7 +424,10 @@
         var label = longDate(day) + (h ? ', ' + h.day + ' ' + h.monthName : '') + (isoStr === todayIso ? ', today' : '') + ', ' + (items.length ? items.length + (items.length === 1 ? ' item' : ' items') : 'nothing listed');
         html += '<button type="button" class="cal__cell' + (isoStr === todayIso ? ' is-today' : '') + '" data-iso="' + isoStr + '" aria-pressed="' + (isoStr === selected) + '" aria-label="' + esc(label) + '" tabindex="' + (isoStr === (focusIso || selected) ? '0' : '-1') + '">' +
           '<span class="cal__top"><span class="cal__num">' + d + '</span>' + (h ? '<span class="cal__hijri" aria-hidden="true">' + h.day + '</span>' : '') + '</span><span class="cal__dots">' +
-          items.map(function (i) { return '<span class="cal__dot cal__dot--' + i.cat + '"></span>'; }).join('') + '</span></button>';
+          items.map(function (i) { return '<span class="cal__dot cal__dot--' + i.cat + '"></span>'; }).join('') + '</span>' +
+          /* On wide screens each day names its programs; on phones the dots stand in for them */
+          '<span class="cal__tags" aria-hidden="true">' + items.slice(0, 3).map(function (i) { return '<span class="cal__tag cal__tag--' + i.cat + '">' + esc(i.title) + '</span>'; }).join('') +
+          (items.length > 3 ? '<span class="cal__more">+' + (items.length - 3) + ' more</span>' : '') + '</span></button>';
       }
       grid.innerHTML = html;
       if (!$('[tabindex="0"]', grid)) { var f = $('button', grid); if (f) f.tabIndex = 0; }
