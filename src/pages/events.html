@@ -45,24 +45,105 @@
   <div class="wrap">
     <div class="section-head">
       <h2 id="cal-h">Monthly calendar</h2>
-      <p>Choose a day to see what is on. With a keyboard, use the arrow keys to move between days.</p>
+      <p>Gregorian and Hijri dates side by side, with IJA programs and the Wiladat and Shahadat observances of the year. Choose a day to see what is on. With a keyboard, use the arrow keys to move between days.</p>
+    </div>
+    <div class="chips" role="group" aria-label="Show on the calendar">
+      <button type="button" class="chip" data-cal-filter="all" aria-pressed="true">Everything</button>
+      <button type="button" class="chip" data-cal-filter="community" aria-pressed="false"><span class="cal__dot cal__dot--community"></span>Community events</button>
+      <button type="button" class="chip" data-cal-filter="weekly" aria-pressed="false"><span class="cal__dot cal__dot--weekly"></span>Weekly programs</button>
+      <button type="button" class="chip" data-cal-filter="wiladat" aria-pressed="false"><span class="cal__dot cal__dot--wiladat"></span>Wiladat and Eid</button>
+      <button type="button" class="chip" data-cal-filter="shahadat" aria-pressed="false"><span class="cal__dot cal__dot--shahadat"></span>Shahadat and Majlis</button>
     </div>
     <div class="cal-layout">
       <div class="cal">
         <div class="cal__bar">
           <button type="button" class="btn btn--ghost btn--sm" id="cal-prev" aria-label="Previous month">Previous</button>
-          <h3 id="cal-title" aria-live="polite"></h3>
+          <div class="cal__titles"><h3 id="cal-title" aria-live="polite"></h3><p id="cal-hijri"></p></div>
           <button type="button" class="btn btn--ghost btn--sm" id="cal-next" aria-label="Next month">Next</button>
         </div>
         <div class="cal__grid" id="cal-grid"></div>
         <div class="cal__legend">
-          <span><span class="cal__dot"></span> Weekly program</span>
-          <span><span class="cal__dot cal__dot--special"></span> Special program</span>
+          <span>The small number in each day is the Hijri date.</span>
           <button type="button" class="btn btn--ghost btn--sm" id="cal-today">Today</button>
         </div>
       </div>
       <div class="cal__detail" id="cal-detail" aria-live="polite"></div>
     </div>
+  </div>
+</section>
+
+<section class="section section--sand" aria-labelledby="sponsor-h">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="sponsor-h">Sponsor a program or book the hall</h2>
+      <p>Support the nightly Ramadan iftar and majalis, or reserve the center for a family commemoration.</p>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <p class="kicker">Holy month · $8 a person</p>
+        <h3>Ramadan iftar and majlis sponsorship</h3>
+        <p>Sponsor a night’s iftar and majlis at $8 per person in honor of your family’s Marhumeen. The community is asked to recite Surah al-Fatiha once and Surah al-Ikhlas three times for all Marhumeen.</p>
+        <dl class="facts" style="margin-top:1rem">
+          <div><dt>Sunset</dt><dd>Salaat-e-Maghribain and opening iftar</dd></div>
+          <div><dt>7:10 to 8:00 PM</dt><dd>Congregational iftar dinner</dd></div>
+          <div><dt>8:00 to 8:20 PM</dt><dd>Dua-e-Iftitah</dd></div>
+          <div><dt>8:30 to 8:40 PM</dt><dd>Nightly lecture and optional Qur’an recitation</dd></div>
+        </dl>
+        <a class="btn btn--primary btn--sm" href="https://donate.stripe.com/28EaEQgtP6QOgy23didjO0a?client_reference_id=IJA_Majlis_Ramadan_Sponsorship" target="_blank" rel="noopener">Sponsor through Stripe<span class="sr-only"> (opens in a new tab)</span></a>
+      </div>
+      <div class="card">
+        <p class="kicker">Using the center</p>
+        <h3>Private programs and niyaz</h3>
+        <p>To hold a private majlis, a Barsi or Chehlum commemoration, a Nikah, an Aqeeqah or a niyaz at IJA Miami, download the booking form and agree a date with the event committee.</p>
+        <p>The Executive Board and the event committee review each request so that it does not clash with a Hijri observance.</p>
+        <div class="btn-row">
+          <a class="btn btn--primary btn--sm" href="https://www.dropbox.com/s/l7w6tt7zpwoc2nc/Scan%20Jul%2019%2C%202022%2C%202.38%20PM.pdf?dl=0" target="_blank" rel="noopener">Booking form (PDF)<span class="sr-only"> (opens Dropbox in a new tab)</span></a>
+          <a class="btn btn--ghost btn--sm" href="mailto:events@ijamiami.org?subject=Private%20program%20inquiry">Email the committee</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="subscribe" aria-labelledby="sub-h">
+  <div class="wrap split">
+    <div class="stack">
+      <h2 id="sub-h">Get IJA events in your own calendar</h2>
+      <p class="lede">Subscribe once and new programs appear in Google Calendar, Apple Calendar or Outlook as they are announced.</p>
+      <div class="codebox">
+        <code data-config="ICAL_URL">https://calendar.google.com/calendar/ical/…/public/basic.ics</code>
+        <button type="button" class="btn btn--primary btn--sm" data-config="ICAL_URL" data-copy="">Copy the calendar address</button>
+      </div>
+      <details class="fold">
+        <summary>Google Calendar and Android</summary>
+        <ol class="checks">
+          <li>Copy the calendar address above.</li>
+          <li>On a computer, open Google Calendar, press the plus next to “Other calendars” and choose “From URL”.</li>
+          <li>Paste the address and press “Add calendar”. It then shows on your phone as well.</li>
+        </ol>
+      </details>
+      <details class="fold">
+        <summary>iPhone, iPad and Mac</summary>
+        <ol class="checks">
+          <li>Copy the calendar address above.</li>
+          <li>On iPhone or iPad: open Calendar, tap Calendars, then Add Calendar, then Add Subscription Calendar. Paste the address and tap Subscribe.</li>
+          <li>On a Mac: open Calendar, choose File, then New Calendar Subscription. Paste the address and press Subscribe.</li>
+        </ol>
+      </details>
+      <details class="fold">
+        <summary>Outlook</summary>
+        <ol class="checks">
+          <li>Copy the calendar address above.</li>
+          <li>In Outlook, open the calendar and choose Add calendar, then Subscribe from web.</li>
+          <li>Paste the address, name it “IJA Miami Events” and press Import.</li>
+        </ol>
+      </details>
+    </div>
+    <aside class="card card--sand">
+      <h3>Just these events?</h3>
+      <p>To save only the programs listed on this page, download them as one calendar file.</p>
+      <button type="button" class="btn btn--ghost btn--sm" data-ics="all">Download the upcoming programs</button>
+    </aside>
   </div>
 </section>
 

@@ -52,11 +52,19 @@
   function longDate(day) {
     return DAYS[day.getUTCDay()] + ', ' + MONTHS[day.getUTCMonth()] + ' ' + day.getUTCDate() + ', ' + day.getUTCFullYear();
   }
-  function hijri(day) {
+  function hijriParts(day) {
     try {
-      var shifted = addDays(day, Number(CFG.HIJRI_ADJUST) || 0);
-      return new Intl.DateTimeFormat('en-US-u-ca-islamic', { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' }).format(shifted);
-    } catch (e) { return ''; }
+      var shifted = addDays(day, Number(CFG.HIJRI_ADJUST) || 0), out = {};
+      new Intl.DateTimeFormat('en-US-u-ca-islamic-nu-latn', { timeZone: 'UTC', day: 'numeric', month: 'numeric', year: 'numeric' })
+        .formatToParts(shifted).forEach(function (p) { if (p.type !== 'literal') out[p.type] = parseInt(p.value, 10); });
+      if (!(out.day >= 1 && out.month >= 1 && out.month <= 12)) return null;
+      out.monthName = (EV.HIJRI_MONTHS || [])[out.month - 1] || '';
+      return out;
+    } catch (e) { return null; }
+  }
+  function hijri(day) {
+    var h = hijriParts(day);
+    return h ? h.day + ' ' + h.monthName + ' ' + h.year + ' AH' : '';
   }
 
   /* ---------- Prayer times ---------- */
@@ -68,6 +76,7 @@
   function timesFor(day) {
     if (typeof PrayTimes === 'undefined') return null;
     var pt = new PrayTimes('Jafari');
+    if (CFG.PRAYER_METHOD) pt.adjust(CFG.PRAYER_METHOD);
     /* dst is passed as 0 because the offset already includes daylight saving. */
     return pt.getTimes([day.getUTCFullYear(), day.getUTCMonth() + 1, day.getUTCDate()], [CFG.LAT, CFG.LNG], utcOffsetFor(day), 0, '24h');
   }
@@ -235,18 +244,30 @@
 
   /* Everything happening on one day: dated events first, then weekly programs
      (skipped when a dated event is that week's instance of the same program). */
-  function itemsOn(day) {
+  function itemsOn(day, withObservances) {
     var isoStr = isoOf(day), out = [], covered = {};
     EV.DATED_EVENTS.forEach(function (e) {
       if (e.date <= isoStr && effectiveEnd(e) >= isoStr) {
-        out.push({ title: e.title, time: e.timeLabel || '', special: !e.weekly, ev: e });
+        var cat = e.type === 'wiladat' || e.type === 'shahadat' ? e.type : (e.weekly ? 'weekly' : 'community');
+        out.push({ title: e.title, time: e.timeLabel || '', special: !e.weekly, ev: e, cat: cat });
         if (e.weekly) covered[e.weekly] = true;
       }
     });
     EV.WEEKLY.forEach(function (w) {
-      if (w.day === day.getUTCDay() && !covered[w.key]) out.push({ title: w.title, time: w.time, special: false, weekly: w });
+      if (w.day === day.getUTCDay() && !covered[w.key]) out.push({ title: w.title, time: w.time, special: false, weekly: w, cat: 'weekly' });
     });
+    if (withObservances && EV.OBSERVANCES) {
+      var h = hijriParts(day), occ = h && EV.OBSERVANCES[h.month + '-' + h.day];
+      if (occ) out.push({ title: occ.title, time: '', special: true, observance: occ, cat: occ.type === 'wiladat' || occ.type === 'shahadat' ? occ.type : 'community' });
+    }
     return out;
+  }
+  function gcalUrl(ev) {
+    var d = ev.date.replace(/-/g, ''), dates;
+    if (ev.allDay || ev.endDate) dates = d + '/' + isoOf(addDays(dayFromIso(effectiveEnd(ev)), 1)).replace(/-/g, '');
+    else dates = d + 'T' + (ev.startTime || '19:30').replace(':', '') + '00/' + d + 'T' + (ev.endTime || '21:30').replace(':', '') + '00';
+    return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(ev.title + ' — IJA Miami') + '&dates=' + dates +
+      '&ctz=America/New_York&details=' + encodeURIComponent(ev.desc || ev.summary || '') + '&location=' + encodeURIComponent(EV.LOCATION_FULL);
   }
 
   function eventMeta(ev) {
@@ -381,24 +402,29 @@
     if (past) past.innerHTML = pastEvents(todayIso).filter(function (e) { return !e.weekly; }).map(function (e) { return eventHtml(e, { past: true }); }).join('');
   }
 
-  /* Month calendar with keyboard support (arrow keys move between days) */
+  /* Month calendar: Gregorian and Hijri dates, programs and observances, with
+     filters and keyboard support (arrow keys move between days) */
+  var CAT_LABEL = { community: 'Community', weekly: 'Weekly program', wiladat: 'Wiladat or Eid', shahadat: 'Shahadat or Majlis' };
   function initCalendar() {
     var grid = $('#cal-grid');
     if (!grid) return;
-    var now = miamiParts(), todayIso = now.iso, view = { y: now.year, m: now.month }, selected = todayIso;
-    var title = $('#cal-title'), detail = $('#cal-detail');
+    var now = miamiParts(), todayIso = now.iso, view = { y: now.year, m: now.month }, selected = todayIso, filter = 'all';
+    var title = $('#cal-title'), sub = $('#cal-hijri'), detail = $('#cal-detail');
 
+    function visible(day) { return itemsOn(day, true).filter(function (it) { return filter === 'all' || it.cat === filter; }); }
     function render(focusIso) {
       title.textContent = MONTHS[view.m - 1] + ' ' + view.y;
       var first = new Date(Date.UTC(view.y, view.m - 1, 1, 12)), days = new Date(Date.UTC(view.y, view.m, 0)).getUTCDate();
+      var h1 = hijriParts(first), h2 = hijriParts(new Date(Date.UTC(view.y, view.m - 1, days, 12)));
+      if (sub) sub.textContent = h1 && h2 ? (h1.monthName === h2.monthName ? h1.monthName : h1.monthName + ' to ' + h2.monthName) + ' ' + h2.year + ' AH' : '';
       var html = DAY3.map(function (d) { return '<div class="cal__dow" aria-hidden="true">' + d + '</div>'; }).join('');
       for (var b = 0; b < first.getUTCDay(); b++) html += '<div class="cal__cell cal__cell--blank"></div>';
       for (var d = 1; d <= days; d++) {
-        var day = new Date(Date.UTC(view.y, view.m - 1, d, 12)), isoStr = isoOf(day), items = itemsOn(day);
-        var label = longDate(day) + (isoStr === todayIso ? ', today' : '') + ', ' + (items.length ? items.length + (items.length === 1 ? ' program' : ' programs') : 'no programs');
+        var day = new Date(Date.UTC(view.y, view.m - 1, d, 12)), isoStr = isoOf(day), items = visible(day), h = hijriParts(day);
+        var label = longDate(day) + (h ? ', ' + h.day + ' ' + h.monthName : '') + (isoStr === todayIso ? ', today' : '') + ', ' + (items.length ? items.length + (items.length === 1 ? ' item' : ' items') : 'nothing listed');
         html += '<button type="button" class="cal__cell' + (isoStr === todayIso ? ' is-today' : '') + '" data-iso="' + isoStr + '" aria-pressed="' + (isoStr === selected) + '" aria-label="' + esc(label) + '" tabindex="' + (isoStr === (focusIso || selected) ? '0' : '-1') + '">' +
-          '<span class="cal__num">' + d + '</span><span class="cal__dots">' +
-          items.map(function (i) { return '<span class="cal__dot' + (i.special ? ' cal__dot--special' : '') + '"></span>'; }).join('') + '</span></button>';
+          '<span class="cal__top"><span class="cal__num">' + d + '</span>' + (h ? '<span class="cal__hijri" aria-hidden="true">' + h.day + '</span>' : '') + '</span><span class="cal__dots">' +
+          items.map(function (i) { return '<span class="cal__dot cal__dot--' + i.cat + '"></span>'; }).join('') + '</span></button>';
       }
       grid.innerHTML = html;
       if (!$('[tabindex="0"]', grid)) { var f = $('button', grid); if (f) f.tabIndex = 0; }
@@ -406,15 +432,18 @@
     }
     function show(isoStr) {
       selected = isoStr;
-      var day = dayFromIso(isoStr), items = itemsOn(day);
+      var day = dayFromIso(isoStr), items = visible(day), h = hijri(day), hasObs = false;
       $$('button', grid).forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.iso === isoStr)); b.tabIndex = b.dataset.iso === isoStr ? 0 : -1; });
-      detail.innerHTML = '<h4>' + esc(longDate(day)) + '</h4>' + (items.length
+      detail.innerHTML = '<h4>' + esc(longDate(day)) + '</h4>' + (h ? '<p class="cal__hdate">' + esc(h) + '</p>' : '') + (items.length
         ? '<ul>' + items.map(function (it) {
-          var more = it.ev ? (it.ev.summary || '') : (it.weekly ? it.weekly.note : '');
-          return '<li><strong>' + esc(it.title) + '</strong> <span>' + esc(it.time) + '</span>' + (more ? '<br><span class="small">' + esc(more) + '</span>' : '') +
-            (it.ev ? '<br><button type="button" class="btn btn--ghost btn--sm" data-ics="' + esc(it.ev.id) + '">Add to calendar</button>' : '') + '</li>';
-        }).join('') + '</ul>'
-        : '<p class="muted">No program is scheduled at the center. Daily prayers continue as usual.</p>');
+          var more = it.ev ? (it.ev.summary || '') : (it.weekly ? it.weekly.note : (it.observance ? it.observance.desc : ''));
+          if (it.observance) hasObs = true;
+          return '<li><span class="cal__cat cal__cat--' + it.cat + '">' + CAT_LABEL[it.cat] + '</span><strong>' + esc(it.title) + '</strong>' + (it.time ? ' <span>' + esc(it.time) + '</span>' : '') +
+            (more ? '<br><span class="small">' + esc(more) + '</span>' : '') +
+            (it.ev ? '<span class="cal__acts"><button type="button" class="btn btn--ghost btn--sm" data-ics="' + esc(it.ev.id) + '">Add to calendar</button>' +
+              '<a class="btn btn--ghost btn--sm" href="' + esc(gcalUrl(it.ev)) + '" target="_blank" rel="noopener">Google Calendar<span class="sr-only"> (opens in a new tab)</span></a></span>' : '') + '</li>';
+        }).join('') + '</ul>' + (hasObs ? '<p class="small muted">Observance dates are calculated and follow the local moon sighting. Programs are confirmed in the upcoming list.</p>' : '')
+        : '<p class="muted">' + (filter === 'all' ? 'No program is scheduled at the center. Daily prayers continue as usual.' : 'Nothing in this category on this day.') + '</p>');
     }
     function step(n, focusIso) {
       view.m += n;
@@ -432,10 +461,52 @@
       $$('button', grid).forEach(function (x) { x.tabIndex = x.dataset.iso === tIso ? 0 : -1; });
       $('[data-iso="' + tIso + '"]', grid).focus();
     });
+    $$('[data-cal-filter]').forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        filter = chip.dataset.calFilter;
+        $$('[data-cal-filter]').forEach(function (c) { c.setAttribute('aria-pressed', String(c === chip)); });
+        render(); show(selected);
+      });
+    });
     $('#cal-prev').addEventListener('click', function () { step(-1); });
     $('#cal-next').addEventListener('click', function () { step(1); });
     $('#cal-today').addEventListener('click', function () { view = { y: now.year, m: now.month }; render(todayIso); show(todayIso); });
     render(); show(todayIso);
+  }
+
+  /* Values that live in site-config.js, written into the page where it asks for them */
+  function initConfigValues() {
+    $$('[data-config]').forEach(function (el) {
+      var v = CFG[el.dataset.config];
+      if (!v) return;
+      if (el.hasAttribute('data-copy')) el.setAttribute('data-copy', v); else el.textContent = v;
+    });
+  }
+
+  /* Qur'an MCP guide: try one real call to the study server from the browser */
+  function initMcpTester() {
+    var form = $('#mcp-test'), out = $('#mcp-result');
+    if (!form || !out) return;
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var surah = Number(form.elements.surah.value), ayah = Number(form.elements.ayah.value);
+      if (!(surah >= 1 && surah <= 114) || !(ayah >= 1)) { out.textContent = 'Enter a surah from 1 to 114 and an ayah number.'; return; }
+      out.textContent = 'Asking the server for ' + surah + ':' + ayah + '. The first request can take about 20 seconds while the server wakes up.';
+      fetch(CFG.MCP_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json, text/event-stream' },
+        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'fetch_tafseer', arguments: { surah: surah, ayah: ayah, source: 'all' } } })
+      }).then(function (r) { return r.text(); }).then(function (raw) {
+        /* The server answers with plain JSON or with an event stream ("data: {...}") */
+        var json = raw.trim();
+        if (json.charAt(0) !== '{') { var m = json.match(/^data:\s*(\{.*\})\s*$/m); json = m ? m[1] : ''; }
+        var data = JSON.parse(json), parts = data.result && data.result.content ? data.result.content : [];
+        var textOut = parts.map(function (p) { return p.text || ''; }).join('\n').trim();
+        out.textContent = textOut || (data.error ? 'The server returned an error: ' + data.error.message : 'The server answered, but with no text.');
+      }).catch(function () {
+        out.textContent = 'The server could not be reached from this browser. Try again in a moment, or open the server portal.';
+      });
+    });
   }
 
   /* ---------- Navigation ---------- */
@@ -663,7 +734,7 @@
     /* Each part starts on its own, so a problem in one can never leave the
        rest of the page hidden or inert. Rendering comes before the reveal. */
     [initNav, initDialog, renderPrayerBits, initPrayerPage, renderEvents, initCalendar,
-      initDraftForms, initSignup, initGiving, initAalim].forEach(function (start) {
+      initDraftForms, initSignup, initGiving, initAalim, initConfigValues, initMcpTester].forEach(function (start) {
       try { start(); } catch (err) { if (window.console) console.error(err); }
     });
     try { initReveal(); initStatement(); } catch (err) { $$('.reveal').forEach(function (el) { el.classList.add('is-in'); }); }

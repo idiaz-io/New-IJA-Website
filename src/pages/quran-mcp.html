@@ -1,0 +1,212 @@
+<!--meta {"out":"pages/quran-mcp.html","title":"Qur’an & Tafsir MCP","section":"learn","description":"Connect Claude, ChatGPT, Cursor or another AI assistant to a Shia Qur’an and Tafsir study server, so answers quote the Qur’an and classical commentary exactly. Setup steps, tools and editions."}-->
+<section class="pagehead">
+  <div class="wrap">
+    <p class="crumbs"><a href="{{root}}index.html">Home</a> / Learn / <a href="{{root}}pages/resources.html">Qur’an &amp; resources</a> / AI study server</p>
+    <p class="kicker">For people who use AI assistants</p>
+    <h1>Shia Qur’an and Tafsir MCP</h1>
+    <p class="lede">Connect Claude, ChatGPT, Cursor or VS Code to all 114 Surahs, verified Shia translations, Tafseer e Namoona and Tafseer al-Kauthar, so the assistant quotes the Arabic and the commentary exactly and does not paraphrase from memory.</p>
+    <div class="btn-row">
+      <a class="btn btn--primary" href="#connect">Connect an assistant</a>
+      <a class="btn btn--ghost" href="https://quran-shia-mcp.onrender.com/" target="_blank" rel="noopener">Open the server portal<span class="sr-only"> (new tab)</span></a>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap split">
+    <div class="prose">
+      <h2>What it is</h2>
+      <p>General AI models often give the wrong verse number, mix Sunni and Shia sources, or misquote the Arabic. This server gives any assistant that supports the Model Context Protocol (MCP) read-only access to verified scripture, Arabic root morphology and Shia exegesis.</p>
+      <dl class="facts">
+        <div><dt>Release</dt><dd>v1.3.0</dd></div>
+        <div><dt>Tools</dt><dd>17, in five groups</dd></div>
+        <div><dt>Editions</dt><dd>7, in Arabic, English and Urdu</dd></div>
+        <div><dt>Coverage</dt><dd>6,236 verses in 114 Surahs</dd></div>
+        <div><dt>Cost and sign-in</dt><dd>Free. No API key or account.</dd></div>
+      </dl>
+
+      <h2>The server address</h2>
+      <div class="codebox">
+        <code data-config="MCP_URL">https://quran-shia-mcp.onrender.com/mcp</code>
+        <button type="button" class="btn btn--primary btn--sm" data-copy="https://quran-shia-mcp.onrender.com/mcp">Copy the address</button>
+      </div>
+      <p class="small muted">Streamable HTTP and SSE. Authentication: none. <a href="https://quran-shia-mcp.onrender.com/documentation" target="_blank" rel="noopener">Server documentation</a></p>
+
+      <h2>How a study session works</h2>
+      <ol class="checks">
+        <li><strong>Connect.</strong> Add the address in Claude, ChatGPT Developer Mode or your editor’s MCP settings.</li>
+        <li><strong>Ground.</strong> At the start, the assistant calls <code>fetch_grounding_rules</code> and <code>list_editions</code>, so Arabic is quoted exactly and translations are attributed.</li>
+        <li><strong>Retrieve.</strong> <code>fetch_tafseer</code>, <code>fetch_quran</code> or <code>search_tafsir</code> bring back the verse with Tafseer e Namoona and Tafseer al-Kauthar side by side.</li>
+        <li><strong>Cross-examine.</strong> Word morphology, concordance across all Surahs, and the Ja’fari obligatory Sajdah verses.</li>
+      </ol>
+    </div>
+
+    <aside class="stack">
+      <div class="notice notice--gold">
+        <h3>A study aid, not a ruling</h3>
+        <p>AI summaries help with study and cross-referencing. They do not replace scholarship. For a binding Ja’fari ruling or personal guidance, ask our Resident Aalim or the office of your Marja’.</p>
+        <a class="btn btn--ghost btn--sm" href="{{root}}pages/resident-alim.html#ask" style="margin-top:.9rem">Ask the Aalim</a>
+      </div>
+      <div class="card">
+        <h3>Reading, not building?</h3>
+        <p>The Qur’an, hadith collections and duas are a tap away, with no setup.</p>
+        <a class="btn btn--ghost btn--sm" href="{{root}}pages/resources.html">Qur’an and resources</a>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section class="section section--sand" id="connect" aria-labelledby="connect-h">
+  <div class="wrap--narrow stack">
+    <h2 id="connect-h">Connect your assistant</h2>
+    <p>Use the name <strong>quran-shia</strong> where a short identifier is asked for.</p>
+
+    <details class="fold" open>
+      <summary>Claude (web, desktop and Claude Code)</summary>
+      <ol class="checks">
+        <li>In Claude, open Settings, then Connectors, then Add custom connector.</li>
+        <li>Set the name to “Shia Quran &amp; Tafseer” and the remote MCP server URL to the address above.</li>
+        <li>Leave authentication empty. If Claude says it could not determine how the server signs in, choose Continue anyway.</li>
+        <li>Turn the connector on in the chat’s tools menu. In Claude Code, one command does it:</li>
+      </ol>
+      <div class="codebox">
+        <code>claude mcp add --transport http quran-shia https://quran-shia-mcp.onrender.com/mcp</code>
+        <button type="button" class="btn btn--ghost btn--sm" data-copy="claude mcp add --transport http quran-shia https://quran-shia-mcp.onrender.com/mcp">Copy the command</button>
+      </div>
+    </details>
+
+    <details class="fold">
+      <summary>ChatGPT (web, desktop and mobile)</summary>
+      <ol class="checks">
+        <li>Open Settings, then Apps &amp; Connectors, then Advanced settings, and turn Developer Mode on.</li>
+        <li>Choose Create connector (or Add MCP Connector).</li>
+        <li>Name it “Shia Quran &amp; Tafseer” and paste the address above as the MCP Server URL.</li>
+        <li>Set Authentication to None, tick the trust box and press Create.</li>
+        <li>In a conversation, type @Shia Quran &amp; Tafseer to use it.</li>
+      </ol>
+    </details>
+
+    <details class="fold">
+      <summary>Another client: Antigravity, Cursor, VS Code, Windsurf</summary>
+      <p>Add this block to the client’s MCP configuration:</p>
+      <div class="codebox codebox--block">
+        <pre><code>{
+  "mcpServers": {
+    "quran-shia": {
+      "url": "https://quran-shia-mcp.onrender.com/mcp"
+    }
+  }
+}</code></pre>
+        <button type="button" class="btn btn--ghost btn--sm" data-copy="{&quot;mcpServers&quot;:{&quot;quran-shia&quot;:{&quot;url&quot;:&quot;https://quran-shia-mcp.onrender.com/mcp&quot;}}}">Copy the JSON</button>
+      </div>
+      <ul class="checks">
+        <li><strong>Google Antigravity:</strong> <code>~/.gemini/config/mcp_config.json</code>, or the MCP Servers panel, then View raw config.</li>
+        <li><strong>Cursor:</strong> <code>~/.cursor/mcp.json</code> or the project’s <code>.cursor/mcp.json</code> (transport: streamable-http).</li>
+        <li><strong>VS Code with GitHub Copilot:</strong> <code>.vscode/mcp.json</code>, under “servers”, with type “http” and the same URL.</li>
+      </ul>
+    </details>
+
+    <details class="fold">
+      <summary>Test from a terminal (cURL)</summary>
+      <div class="codebox codebox--block">
+        <pre><code>curl -sS -X POST https://quran-shia-mcp.onrender.com/mcp \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"fetch_tafseer","arguments":{"surah":33,"ayah":33,"source":"all"}}}'</code></pre>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section class="section" id="try" aria-labelledby="try-h">
+  <div class="wrap--narrow stack">
+    <h2 id="try-h">Try it here</h2>
+    <p>This sends one real <code>fetch_tafseer</code> request to the server from your browser and shows what comes back.</p>
+    <form class="form" id="mcp-test">
+      <div class="form__row">
+        <div class="field"><label for="mcp-surah">Surah <span class="hint">(1 to 114)</span></label><input id="mcp-surah" name="surah" type="number" min="1" max="114" value="33" inputmode="numeric" required></div>
+        <div class="field"><label for="mcp-ayah">Ayah</label><input id="mcp-ayah" name="ayah" type="number" min="1" value="33" inputmode="numeric" required></div>
+      </div>
+      <div><button class="btn btn--primary" type="submit">Fetch the verse and tafsir</button></div>
+    </form>
+    <pre class="result" id="mcp-result" role="status" aria-live="polite">Ready. The default, 33:33, is Ayat al-Tathir.</pre>
+    <p class="small muted">Landmark verses to try: 5:55 (Ayat al-Wilayah), 2:255 (Ayat al-Kursi), 42:23 (Ayat al-Mawaddah), 24:35 (Ayat al-Nur), 97:1 (Surah al-Qadr).</p>
+  </div>
+</section>
+
+<section class="section section--sand" aria-labelledby="prompts-h">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="prompts-h">Prompts to start with</h2>
+      <p>Copy one into Claude or ChatGPT once the connector is on.</p>
+    </div>
+    <div class="grid-2">
+      <div class="card"><h3>Comparing two tafsirs</h3><p>“Compare Tafseer e Namoona and Tafseer al-Kauthar on Surah Al-Ma’idah 5:55 (Ayat al-Wilayah), quoting the verbatim Arabic text first.”</p><button type="button" class="btn btn--ghost btn--sm" data-copy="Compare Tafseer e Namoona and Tafseer al-Kauthar on Surah Al-Ma’idah 5:55 (Ayat al-Wilayah), quoting the verbatim Arabic text first.">Copy the prompt</button></div>
+      <div class="card"><h3>Roots and concordance</h3><p>“Use fetch_word_morphology and fetch_word_concordance to analyze the Arabic root of ‘waliyy’ in 5:55 and show key occurrences across the Qur’an.”</p><button type="button" class="btn btn--ghost btn--sm" data-copy="Use fetch_word_morphology and fetch_word_concordance to analyze the Arabic root of ‘waliyy’ in 5:55 and show key occurrences across the Qur’an.">Copy the prompt</button></div>
+      <div class="card"><h3>A theme about the Ahlulbayt (A.S.)</h3><p>“Retrieve Surah Al-Shura 42:23 (Ayat al-Mawaddah) and Surah Al-Insan 76:5–12 with Shia translations and summarize the commentary strictly from retrieved sources.”</p><button type="button" class="btn btn--ghost btn--sm" data-copy="Retrieve Surah Al-Shura 42:23 (Ayat al-Mawaddah) and Surah Al-Insan 76:5–12 with Shia translations and summarize the commentary strictly from retrieved sources.">Copy the prompt</button></div>
+      <div class="card"><h3>Ja’fari fiqh and Sajdah verses</h3><p>“Call fetch_quran_metadata to list the four obligatory (wajib) Sajdah Surahs in Ja’fari jurisprudence and retrieve the exact Sajdah verses.”</p><button type="button" class="btn btn--ghost btn--sm" data-copy="Call fetch_quran_metadata to list the four obligatory (wajib) Sajdah Surahs in Ja’fari jurisprudence and retrieve the exact Sajdah verses.">Copy the prompt</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="tools-h">
+  <div class="wrap stack-lg">
+    <div>
+      <div class="section-head">
+        <h2 id="tools-h">All 17 tools</h2>
+      </div>
+      <div class="table-scroll" tabindex="0" role="region" aria-labelledby="tools-h">
+        <table class="dtable">
+          <thead><tr><th scope="col">Tool</th><th scope="col">What it does</th><th scope="col">Parameters</th></tr></thead>
+          <tbody>
+            <tr class="dtable__group"><th colspan="3" scope="colgroup">Grounding and setup</th></tr>
+            <tr><th scope="row"><code>fetch_grounding_rules</code></th><td>Citation, verbatim Arabic and anti-hallucination rules for answers.</td><td>none (call first)</td></tr>
+            <tr><th scope="row"><code>list_editions</code></th><td>The 7 editions with their scholars.</td><td>language?, type?</td></tr>
+            <tr class="dtable__group"><th colspan="3" scope="colgroup">Scripture, translation and tafsir</th></tr>
+            <tr><th scope="row"><code>fetch_quran</code></th><td>Verbatim Tanzil Arabic for a verse, a range or a whole Surah.</td><td>surah, ayah?, end_ayah?</td></tr>
+            <tr><th scope="row"><code>search_quran</code></th><td>Search the Arabic text, ignoring diacritics.</td><td>query, surah?, limit?</td></tr>
+            <tr><th scope="row"><code>fetch_tafseer</code></th><td>One verse with Arabic, the translations, Tafseer e Namoona and Tafseer al-Kauthar.</td><td>surah, ayah, source?</td></tr>
+            <tr><th scope="row"><code>fetch_tafsir</code></th><td>Commentary from one tafsir edition for a verse or passage.</td><td>edition, surah, ayah</td></tr>
+            <tr><th scope="row"><code>search_tafsir</code></th><td>Search the commentary volumes by topic.</td><td>query, edition?, limit?</td></tr>
+            <tr><th scope="row"><code>fetch_translation</code></th><td>One or more parallel Shia translations.</td><td>edition, surah, ayah?, end_ayah?</td></tr>
+            <tr><th scope="row"><code>search_translation</code></th><td>Keyword search across the English and Urdu translations.</td><td>query, edition?, limit?</td></tr>
+            <tr><th scope="row"><code>search_verses</code></th><td>Search Arabic and translations together.</td><td>query, surah?, limit?</td></tr>
+            <tr class="dtable__group"><th colspan="3" scope="colgroup">Arabic word study</th></tr>
+            <tr><th scope="row"><code>fetch_word_morphology</code></th><td>Word-by-word grammar: lemma, root, part of speech, case.</td><td>surah, ayah, word_index?</td></tr>
+            <tr><th scope="row"><code>fetch_word_paradigm</code></th><td>Verb forms I to X and inflections attested for a root.</td><td>root or lemma</td></tr>
+            <tr><th scope="row"><code>fetch_word_concordance</code></th><td>Every verse where a root or lemma appears.</td><td>root, limit?</td></tr>
+            <tr class="dtable__group"><th colspan="3" scope="colgroup">Study views and links</th></tr>
+            <tr><th scope="row"><code>interactive_study</code></th><td>A study view pairing Arabic, morphology, translations and tafsir.</td><td>surah, ayah</td></tr>
+            <tr><th scope="row"><code>resolve_reader_link</code></th><td>A shareable reader link for a Surah, verse or range.</td><td>surah, ayah?</td></tr>
+            <tr class="dtable__group"><th colspan="3" scope="colgroup">Metadata and Ja’fari utilities</th></tr>
+            <tr><th scope="row"><code>fetch_quran_metadata</code></th><td>Juz’, Hizb, Ruku’, revelation order and the obligatory Sajdah verses (32:15, 41:37–38, 53:62, 96:19).</td><td>surah?</td></tr>
+            <tr><th scope="row"><code>list_surahs</code></th><td>All 114 Surahs with names, place of revelation and verse counts.</td><td>revelation_type?</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-head"><h2 id="editions-h">The 7 editions</h2></div>
+      <div class="table-scroll" tabindex="0" role="region" aria-labelledby="editions-h">
+        <table class="dtable">
+          <thead><tr><th scope="col">Key</th><th scope="col">Title and scholar</th><th scope="col">Language</th><th scope="col">Kind</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>quran-simple</code></th><td>Tanzil Qur’an text (Simple v1.1), Tanzil.net</td><td>Arabic</td><td>Scripture</td></tr>
+            <tr><th scope="row"><code>en.yusufali-shakir</code></th><td>Abdullah Yusuf Ali and M. H. Shakir</td><td>English</td><td>Translation</td></tr>
+            <tr><th scope="row"><code>jawadi</code></th><td>Tarjuma of Allama Syed Zeeshan Haider Jawadi</td><td>Urdu</td><td>Translation</td></tr>
+            <tr><th scope="row"><code>balagh</code></th><td>Balagh ul Quran, Allama Sheikh Mohsin Ali Najafi</td><td>Urdu</td><td>Translation and notes</td></tr>
+            <tr><th scope="row"><code>namoona</code></th><td>Tarjuma Tafseer e Namoona, Maulana Syed Safdar Hussain Najafi</td><td>Urdu</td><td>Translation</td></tr>
+            <tr><th scope="row"><code>namoona-tafseer</code></th><td>Tafseer e Namoona, Grand Ayatollah Naser Makarem Shirazi and Hawza scholars</td><td>Urdu and English</td><td>Tafsir</td></tr>
+            <tr><th scope="row"><code>kauthar</code></th><td>Tafseer al-Kauthar, Allama Sheikh Mohsin Ali Najafi</td><td>Urdu</td><td>Tafsir</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card"><h3>The first request is slow</h3><p>The public server sleeps after 15 quiet minutes. The first request then takes 20 to 30 seconds while it wakes. After that, calls return in milliseconds.</p></div>
+      <div class="card"><h3>No sign-in</h3><p>Leave the API key, bearer token and OAuth fields empty. If Claude Desktop asks whether to go on without OAuth discovery, choose Continue anyway.</p></div>
+    </div>
+  </div>
+</section>

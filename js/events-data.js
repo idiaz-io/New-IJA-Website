@@ -263,5 +263,68 @@
     }
   ];
 
-  window.IJA_EVENTS = { LOCATION_FULL: LOCATION_FULL, THURSDAY_TIMING: THURSDAY_TIMING, WEEKLY: WEEKLY, DATED_EVENTS: DATED_EVENTS };
+  /* Hijri months, and the Shia Ithna-Ashari observances shown on the calendar.
+     Keys are 'month-day' in the Hijri calendar. Exact dates follow the moon sighting. */
+  var HIJRI_MONTHS = [
+    'Muharram',
+    'Safar',
+    "Rabi' al-Awwal",
+    "Rabi' al-Thani",
+    'Jumada al-Awwal',
+    'Jumada al-Thaniyah',
+    'Rajab',
+    "Sha'ban",
+    'Ramadan',
+    'Shawwal',
+    "Dhu al-Qi'dah",
+    'Dhu al-Hijjah'
+  ];
+
+  var OBSERVANCES = {
+    '1-1': { title: 'Islamic New Year (1st Muharram)', type: 'commemoration', desc: 'Beginning of the Hijri year and start of Muharram Azadari majalis commemorating Imam Hussain (A.S.).' },
+    '1-9': { title: "Tasu'a of Muharram", type: 'shahadat', desc: '9th of Muharram — Night of Ashura majlis and commemoration of Hazrat Abbas ibn Ali (A.S.) and the companions of Karbala.' },
+    '1-10': { title: 'Day of Ashura — Shahadat of Imam Hussain (A.S.)', type: 'shahadat', desc: '10th of Muharram — Day-long Amaal, Majlis-e-Aza, Ziyarat Ashura, and Sham-e-Ghariban at IJA Miami.' },
+    '1-25': { title: 'Shahadat of Imam Ali Zayn al-Abidin (A.S.)', type: 'shahadat', desc: 'Commemorating the martyrdom of the 4th Imam, Ali ibn al-Hussain Zayn al-Abidin (A.S.).' },
+    '2-7': { title: 'Shahadat / Wiladat Commemoration (7th Safar)', type: 'shahadat', desc: 'Commemorative Majlis according to Shia tradition.' },
+    '2-20': { title: "Arba'een of Imam Hussain (A.S.)", type: 'shahadat', desc: '20th of Safar — Chehlum / Arbaeen Majlis, Ziyarat Arbaeen recitation, and congregational mourning.' },
+    '2-28': { title: 'Wafat of Prophet Muhammad (S.A.W.W.) & Shahadat of Imam Hasan (A.S.)', type: 'shahadat', desc: '28th of Safar — Commemorating the passing of the Holy Prophet (S.A.W.W.) and martyrdom of Imam Hasan al-Mujtaba (A.S.).' },
+    '2-30': { title: 'Shahadat of Imam Ali al-Ridha (A.S.)', type: 'shahadat', desc: 'End of Safar — Majlis commemorating the martyrdom of the 8th Imam, Ali ibn Musa al-Ridha (A.S.).' },
+    '3-8': { title: 'Shahadat of Imam Hasan al-Askari (A.S.)', type: 'shahadat', desc: '8th of Rabi al-Awwal — Commemorating the martyrdom of the 11th Imam, Hasan al-Askari (A.S.).' },
+    '3-9': { title: 'Eid al-Zahra / Imamat of Imam al-Mahdi (A.J.T.F.)', type: 'wiladat', desc: '9th of Rabi al-Awwal — Marking the beginning of the Imamat of Sahib al-Zaman (A.J.T.F.).' },
+    '3-17': { title: 'Wiladat of Prophet Muhammad (S.A.W.W.) & Imam Jafar al-Sadiq (A.S.)', type: 'wiladat', desc: '17th of Rabi al-Awwal — Joyous Milad celebration honoring the Holy Prophet (S.A.W.W.) and the 6th Imam, Jafar al-Sadiq (A.S.).' },
+    '4-8': { title: 'Wiladat of Imam Hasan al-Askari (A.S.)', type: 'wiladat', desc: '8th of Rabi al-Thani — Celebration of the birth of the 11th Imam, Hasan al-Askari (A.S.).' },
+    '5-5': { title: 'Wiladat of Sayyida Zaynab bint Ali (S.A.)', type: 'wiladat', desc: '5th of Jumada al-Awwal — Celebrating the birth of Sayyida Zaynab al-Kubra (S.A.), heroine of Karbala.' },
+    '5-13': { title: 'Ayyam-e-Fatimiyyah — Shahadat of Sayyida Fatima Zahra (S.A.)', type: 'shahadat', desc: '13th of Jumada al-Awwal (75-day narration) — Fatimiyyah Majlis commemorating Sayyida Fatima al-Zahra (S.A.).' },
+    '6-3': { title: 'Shahadat of Sayyida Fatima al-Zahra (S.A.)', type: 'shahadat', desc: '3rd of Jumada al-Thaniyah (95-day narration) — Fatimiyyah Majlis-e-Aza at IJA Miami.' },
+    '6-20': { title: 'Wiladat of Sayyida Fatima al-Zahra (S.A.)', type: 'wiladat', desc: '20th of Jumada al-Thaniyah — Joyous Jashn celebrating the birth of the Lady of Light, Fatima al-Zahra (S.A.).' },
+    '7-1': { title: 'Wiladat of Imam Muhammad al-Baqir (A.S.)', type: 'wiladat', desc: '1st of Rajab — Celebrating the birth of the 5th Imam, Muhammad al-Baqir (A.S.).' },
+    '7-3': { title: 'Shahadat of Imam Ali al-Hadi al-Naqi (A.S.)', type: 'shahadat', desc: '3rd of Rajab — Commemorating the martyrdom of the 10th Imam, Ali al-Hadi (A.S.).' },
+    '7-10': { title: 'Wiladat of Imam Muhammad al-Taqi al-Jawad (A.S.)', type: 'wiladat', desc: '10th of Rajab — Celebrating the birth of the 9th Imam, Muhammad al-Jawad (A.S.).' },
+    '7-13': { title: 'Wiladat of Imam Ali ibn Abi Talib (A.S.)', type: 'wiladat', desc: '13th of Rajab — Grand Jashn celebrating the birth of Amir al-Muminin Imam Ali (A.S.) inside the Holy Kaaba.' },
+    '7-15': { title: 'Wafat of Sayyida Zaynab bint Ali (S.A.)', type: 'shahadat', desc: '15th of Rajab — Majlis commemorating Sayyida Zaynab bint Ali (S.A.).' },
+    '7-25': { title: 'Shahadat of Imam Musa al-Kadhim (A.S.)', type: 'shahadat', desc: '25th of Rajab — Majlis and taboot commemoration of the 7th Imam, Musa ibn Jafar al-Kadhim (A.S.).' },
+    '7-27': { title: "Eid al-Mab'ath — Prophetic Mission", type: 'wiladat', desc: '27th of Rajab — Celebrating the appointment of Prophet Muhammad (S.A.W.W.) and special daytime/evening Amaal.' },
+    '8-3': { title: 'Wiladat of Imam Hussain (A.S.)', type: 'wiladat', desc: '3rd of Shaban — Joyous celebration honoring the birth of Sayyid al-Shuhada Imam Hussain (A.S.).' },
+    '8-4': { title: 'Wiladat of Hazrat Abbas ibn Ali (A.S.)', type: 'wiladat', desc: '4th of Shaban — Celebrating the birth of Qamar Bani Hashim Hazrat Abbas (A.S.).' },
+    '8-5': { title: 'Wiladat of Imam Ali Zayn al-Abidin (A.S.)', type: 'wiladat', desc: '5th of Shaban — Celebrating the birth of the 4th Imam, Zayn al-Abidin (A.S.).' },
+    '8-15': { title: 'Mid-Shaban — Wiladat of Imam al-Mahdi (A.J.T.F.)', type: 'wiladat', desc: '15th of Shaban — Night of Amaal, Dua Kumayl, Ariza, and Jashn celebrating the 12th Imam, Sahib al-Asr wal-Zaman (A.J.T.F.).' },
+    '9-1': { title: '1st of Holy Month of Ramadan', type: 'community', desc: 'Nightly congregational Salat-e-Maghribain, Iftar ($8/person sponsorship), Dua-e-Iftitah, Quran recitation, and lecture at IJA Miami.' },
+    '9-10': { title: 'Wafat of Umm al-Muminin Sayyida Khadija (S.A.)', type: 'shahadat', desc: '10th of Ramadan — Barsi & Majlis commemorating Sayyida Khadija al-Kubra (S.A.).' },
+    '9-15': { title: 'Wiladat of Imam Hasan al-Mujtaba (A.S.)', type: 'wiladat', desc: '15th of Ramadan — Iftar and Milad program celebrating the 2nd Imam, Hasan ibn Ali (A.S.).' },
+    '9-19': { title: '1st Laylat al-Qadr & Zarbat of Imam Ali (A.S.)', type: 'shahadat', desc: '19th Night of Ramadan — Amaal of Shab-e-Qadr, Dua al-Jawshan al-Kabir, Quran on head, and Majlis of Shab-e-Zarbat.' },
+    '9-21': { title: 'Shahadat of Amir al-Muminin Imam Ali (A.S.) & 2nd Laylat al-Qadr', type: 'shahadat', desc: '21st of Ramadan — Night Amaal of Laylat al-Qadr and Majlis-e-Shahadat of Imam Ali ibn Abi Talib (A.S.).' },
+    '9-23': { title: '3rd Laylat al-Qadr (Night of Destiny)', type: 'community', desc: '23rd Night of Ramadan — All-night Amaal of Laylat al-Qadr, Surah Ankabut, Surah Rum, Surah Dukhan, and Dua Jawshan Kabir.' },
+    '10-1': { title: 'Eid al-Fitr Morning Prayers & Celebration', type: 'wiladat', desc: '1st of Shawwal (subject to crescent moon sighting) — Takbeerat, Salat al-Eid, Khutba, and community Eid refreshments.' },
+    '10-25': { title: 'Shahadat of Imam Jafar al-Sadiq (A.S.)', type: 'shahadat', desc: '25th of Shawwal — Majlis commemorating the martyrdom of the 6th Imam, Jafar ibn Muhammad al-Sadiq (A.S.).' },
+    '11-11': { title: 'Wiladat of Imam Ali al-Ridha (A.S.)', type: 'wiladat', desc: '11th of Dhu al-Qidah — Jashn celebrating the birth of the 8th Imam, Ali ibn Musa al-Ridha (A.S.).' },
+    '11-29': { title: 'Shahadat of Imam Muhammad al-Taqi (A.S.)', type: 'shahadat', desc: 'End of Dhu al-Qidah — Majlis commemorating the martyrdom of the 9th Imam, Muhammad al-Jawad al-Taqi (A.S.).' },
+    '12-7': { title: 'Shahadat of Imam Muhammad al-Baqir (A.S.)', type: 'shahadat', desc: '7th of Dhu al-Hijjah — Majlis commemorating the martyrdom of the 5th Imam, Muhammad al-Baqir (A.S.).' },
+    '12-9': { title: 'Day of Arafah — Dua of Imam Hussain (A.S.)', type: 'community', desc: '9th of Dhu al-Hijjah — Afternoon congregational recitation of Dua Arafah of Imam Hussain (A.S.).' },
+    '12-10': { title: 'Eid al-Adha Congregational Prayers', type: 'wiladat', desc: '10th of Dhu al-Hijjah — Salat al-Eid, Khutba, and community celebration.' },
+    '12-15': { title: 'Wiladat of Imam Ali al-Hadi al-Naqi (A.S.)', type: 'wiladat', desc: '15th of Dhu al-Hijjah — Celebrating the birth of the 10th Imam, Ali al-Hadi (A.S.).' },
+    '12-18': { title: 'Eid al-Ghadir — Grand Celebration', type: 'wiladat', desc: '18th of Dhu al-Hijjah — Grand Eid-e-Akbar Jashn celebrating the proclamation of Wilayah of Imam Ali (A.S.) at Ghadir Khumm.' },
+    '12-24': { title: 'Eid al-Mubahala', type: 'wiladat', desc: '24th of Dhu al-Hijjah — Commemorating the historic event of Mubahala honoring the Panjatan Pak (A.S.).' }
+  };
+
+  window.IJA_EVENTS = { LOCATION_FULL: LOCATION_FULL, THURSDAY_TIMING: THURSDAY_TIMING, WEEKLY: WEEKLY, DATED_EVENTS: DATED_EVENTS, HIJRI_MONTHS: HIJRI_MONTHS, OBSERVANCES: OBSERVANCES };
 })();

@@ -142,6 +142,7 @@ function header(meta, root) {
       <nav class="nav" aria-label="Main">${groups}
       </nav>
       <div class="head__tools">
+        <a class="livelink" href="${LIVE}" target="_blank" rel="noopener">Watch live<span class="sr-only"> (opens YouTube in a new tab)</span></a>
         <a class="nextpill" href="${root}pages/prayer-timings.html"><span class="nextpill__k">Next prayer</span><span class="nextpill__v" data-next-prayer-short></span></a>
         <a class="btn btn--primary btn--sm head__give" href="${root}pages/give.html">Give</a>
         <button type="button" class="burger" aria-expanded="false" aria-controls="drawer"><span class="burger__bars" aria-hidden="true"></span><span>Menu</span></button>
@@ -151,6 +152,7 @@ function header(meta, root) {
       <div class="wrap">
         <a class="drawer__top" href="${root}index.html">Home</a>${drawer}
         <div class="drawer__actions">
+          <a class="btn btn--ghost" href="${LIVE}" target="_blank" rel="noopener">Watch live</a>
           <a class="btn btn--ghost" href="${root}pages/prayer-timings.html">Prayer times</a>
           <a class="btn btn--primary" href="${root}pages/give.html">Give</a>
         </div>
@@ -185,7 +187,7 @@ function footer(meta, root) {
           </a>
           <p>${ORG}<br>A Shia Ithna-Ashari community serving South Florida since 1991.</p>
           <p><a href="${MAPS}" target="_blank" rel="noopener">${ADDRESS}</a><br><a href="tel:+13055576835">(305) 557-6835</a><span aria-hidden="true"> · </span><a href="mailto:events@ijamiami.org">events@ijamiami.org</a></p>
-          <p><a href="https://www.youtube.com/@IJAMiami" target="_blank" rel="noopener">YouTube</a><span aria-hidden="true"> · </span><a href="https://www.instagram.com/ijamiami/" target="_blank" rel="noopener">Instagram</a></p>
+          <p><a href="https://www.youtube.com/@IJAMiami" target="_blank" rel="noopener">YouTube</a><span aria-hidden="true"> · </span><a href="https://www.instagram.com/ijamiami/" target="_blank" rel="noopener">Instagram</a><span aria-hidden="true"> · </span><a href="${root}pages/quran-mcp.html">Qur’an server for AI assistants</a></p>
         </div>${cols}
       </div>
       <div class="foot__base">
